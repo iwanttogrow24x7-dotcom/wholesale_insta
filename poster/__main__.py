@@ -10,7 +10,8 @@ from . import data, instagram, render, schedule
 
 ROOT = data.ROOT
 MAX_TRIES = 3
-RENEW_AFTER = timedelta(days=7)
+CHECK_TOKEN_EVERY = timedelta(days=7)
+WARN_BEFORE = timedelta(days=14)
 
 
 def git(*args):
@@ -48,34 +49,30 @@ def wait_public(urls):
             raise instagram.ApiError(f"{url} is not public. Is the repository set to Public?")
 
 
-def connect(cfg, state):
-    secret = os.environ.get("IG_TOKEN", "").strip()
-    if not secret:
+def connect(cfg):
+    token = os.environ.get("IG_TOKEN", "").strip()
+    if not token:
         raise data.SetupError("The IG_TOKEN secret is missing. See step 4 in README.md.")
-    mark = instagram.fingerprint(secret)
-    if state["token"].get("mark") != mark:  # first run, or the owner put in a new token
-        state["token"] = {"mark": mark, "since": datetime.now(timezone.utc).isoformat()}
-    kept = state["token"].get("sealed")
-    token = instagram.unseal(secret, kept) if kept else secret
-    if os.environ.get("GITHUB_ACTIONS"):
-        print(f"::add-mask::{token}")
-    return secret, instagram.Instagram(token, cfg["api_version"])
+    return instagram.Instagram(token, cfg["api_version"], cfg["handle"])
 
 
-def renew(secret, ig, state, now):
-    """Renewing weekly also keeps the repo active, so GitHub does not pause the schedule."""
-    if now - datetime.fromisoformat(state["token"]["since"]) < RENEW_AFTER:
-        return
-    r = ig.refresh()
-    if os.environ.get("GITHUB_ACTIONS"):
-        print(f"::add-mask::{r['access_token']}")
-    state["token"] = {
-        "mark": state["token"]["mark"],
-        "since": now.isoformat(),
-        "expires": (now + timedelta(seconds=int(r["expires_in"]))).isoformat(),
-        "sealed": instagram.seal(secret, r["access_token"]),
-    }
-    print("Renewed the Instagram token.")
+def check_token(ig, state, now):
+    """Once a week. Returns a warning if the token ends soon.
+    The weekly commit also keeps the repo active, so GitHub does not pause the schedule."""
+    last = state["token"].get("checked")
+    if last and now - datetime.fromisoformat(last) < CHECK_TOKEN_EVERY:
+        return None
+    state["token"] = {"checked": now.isoformat()}
+    data.save_state(state)
+    push("Weekly token check")
+    try:
+        end = ig.expires()
+    except (instagram.ApiError, KeyError) as e:
+        print(f"Could not read when the token ends: {e}")
+        return None
+    if end and end - now < WARN_BEFORE:
+        return f"The Instagram token stops working on {end:%d %B %Y}. Generate a new one and update IG_TOKEN."
+    return None
 
 
 def mark_posted(state, pid, media_id, link):
@@ -155,19 +152,8 @@ def cmd_run(cfg, force=False):
     samples = [p["id"] for p in products if p["id"].upper().startswith("SAMPLE")]
     if samples or cfg["handle"] == "@yourhandle":
         raise data.SetupError("Replace the sample products and @yourhandle before going live.")
-    before = dict(state["token"])
-    secret, ig = connect(cfg, state)
-    renew_error = None
-    try:
-        renew(secret, ig, state, now)
-    except instagram.ApiError as e:
-        print(f"Could not renew the token yet, will try again: {e}")
-        # Tokens last 60 days. Fail the run, so GitHub emails the owner, once a month has gone by.
-        if now - datetime.fromisoformat(state["token"]["since"]) > timedelta(days=30):
-            renew_error = e
-    if state["token"] != before:
-        data.save_state(state)
-        push("Update token record")
+    ig = connect(cfg)
+    warning = check_token(ig, state, now)
     waiting = [k for k, v in state["posts"].items() if v["status"] == "ready"]
     if waiting:
         try:
@@ -182,15 +168,19 @@ def cmd_run(cfg, force=False):
     else:
         left = sum(not schedule.finished(state, p) for p in products)
         print(f"Nothing is due now. {left} products left in the list.")
-    if renew_error:
-        raise instagram.ApiError(f"Could not renew the token: {renew_error}")
+    if warning:  # Fails the run, so that GitHub emails the owner.
+        raise instagram.ApiError(warning)
 
 
 def cmd_check(cfg):
-    products, state = data.load_products(cfg), data.load_state()
-    print(f"{len(products)} products read, no mistakes found.")
-    _, ig = connect(cfg, state)
-    print(f"Connected to Instagram as @{ig.me()['username']}")
+    print(f"{len(data.load_products(cfg))} products read, no mistakes found.")
+    ig = connect(cfg)
+    print(f"Connected to Instagram as @{ig.account()['username']}")
+    try:
+        end = ig.expires()
+        print(f"The token works until {end:%d %B %Y}." if end else "The token does not expire.")
+    except (instagram.ApiError, KeyError) as e:
+        print(f"Could not read when the token ends: {e}")
 
 
 def cmd_preview(cfg):

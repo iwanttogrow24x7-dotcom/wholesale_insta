@@ -12,9 +12,11 @@ Anyone can read your product list, prices and upcoming posts. Never put cost pri
 
 1. **Instagram:** switch your account to Business or Creator in the Instagram app's settings.
 2. **GitHub:** create a public repository and put these files in it.
-3. **Meta token:** at [developers.facebook.com](https://developers.facebook.com/apps/) create a Business app and
-   add Instagram. Open **Instagram > API setup with Instagram business login**, click **Generate token**
-   next to your account, log in, and copy the token. If your account is not listed, add it there first.
+3. **Meta token:** at [developers.facebook.com](https://developers.facebook.com/apps/) create an app with the use case
+   **Manage messaging & content on Instagram** and connect a business portfolio that holds your Instagram account.
+   Open **API setup with Unified login**. Create a configuration that includes `instagram_basic` and
+   `instagram_content_publish`, with a token that never expires. Under **Generate access tokens** add your account,
+   accept the tester invite on instagram.com, click **Generate token** and copy it. Meta shows it only once.
 4. **Store the token:** in your repository open **Settings > Secrets and variables > Actions >
    New repository secret**. Name it `IG_TOKEN` and paste the token. Do not put it in any file or chat.
 5. **Test:** open **Actions > Instagram poster > Run workflow** and run these in order:
@@ -43,7 +45,8 @@ hashtags are in `config.json`. The sample products can never be posted.
 
 - GitHub can start a run late, so expect a post within about an hour of its time.
   A time missed by more than 4 hours is skipped, and the product waits for the next one.
-- The token is renewed every week and saved encrypted in `state.json`.
+- The token is never written to the repository. If it has an end date, a run fails from two weeks before,
+  so that GitHub emails you to replace it.
 - If a post fails 3 times it is skipped. A failed run shows red under Actions, and GitHub normally emails you.
 - Reels are silent. Instagram's music library is not used.
 

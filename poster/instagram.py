@@ -1,15 +1,12 @@
-"""Small client for the official Instagram API with Instagram Login."""
-import base64
-import hashlib
+"""Small client for the official Instagram API with Unified Login."""
 import json
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 
-from cryptography.fernet import Fernet, InvalidToken
-
-HOST = "https://graph.instagram.com"
+HOST = "https://graph.facebook.com"
 
 
 class ApiError(Exception):
@@ -17,9 +14,10 @@ class ApiError(Exception):
 
 
 class Instagram:
-    def __init__(self, token, version, host=HOST, wait=time.sleep):
-        self.token, self.base, self.host, self.wait = token, f"{host}/{version}", host, wait
-        self._me = None
+    def __init__(self, token, version, handle, host=HOST, wait=time.sleep):
+        self.token, self.base, self.wait = token, f"{host}/{version}", wait
+        self.handle = handle.lstrip("@").lower()
+        self._account = None
 
     def call(self, method, url, **params):
         body = urllib.parse.urlencode({**params, "access_token": self.token})
@@ -44,14 +42,23 @@ class Instagram:
     def clean(self, text):
         return text.replace(self.token, "***").replace(urllib.parse.quote(self.token), "***")
 
-    def me(self):
-        if not self._me:
-            r = self.call("GET", f"{self.base}/me", fields="user_id,username")
-            self._me = r["data"][0] if "data" in r else r
-        return self._me
+    def account(self):
+        """The Instagram account named in config.json. The token itself belongs to a system user."""
+        if not self._account:
+            found = self.call("GET", f"{self.base}/me/assigned_instagram_accounts",
+                              fields="id,username", limit=100).get("data", [])
+            match = [a for a in found if a.get("username", "").lower() == self.handle]
+            if not match:
+                names = ", ".join("@" + a.get("username", "?") for a in found) or "no Instagram account"
+                raise ApiError(f"The token gives access to {names}, but config.json says @{self.handle}. "
+                               "Correct the handle, or generate the token again and select that account.")
+            self._account = match[0]
+        return self._account
 
-    def refresh(self):
-        return self.call("GET", f"{self.host}/refresh_access_token", grant_type="ig_refresh_token")
+    def expires(self):
+        """When the token stops working, or None if it never does."""
+        r = self.call("GET", f"{self.base}/debug_token", input_token=self.token)["data"]
+        return datetime.fromtimestamp(r["expires_at"], timezone.utc) if r.get("expires_at") else None
 
     def status(self, container):
         r = self.call("GET", f"{self.base}/{container}", fields="status_code,status")
@@ -69,7 +76,7 @@ class Instagram:
         raise ApiError("Instagram is still processing the media")
 
     def create(self, kind, urls, caption, alt=""):
-        media = f"{self.base}/{self.me()['user_id']}/media"
+        media = f"{self.base}/{self.account()['id']}/media"
         if kind == "reel":
             box = self.call("POST", media, media_type="REELS", video_url=urls[0],
                             caption=caption, share_to_feed="true")["id"]
@@ -84,29 +91,8 @@ class Instagram:
         return box
 
     def publish(self, container):
-        return self.call("POST", f"{self.base}/{self.me()['user_id']}/media_publish", creation_id=container)["id"]
+        return self.call("POST", f"{self.base}/{self.account()['id']}/media_publish", creation_id=container)["id"]
 
     def permalink(self, media_id):
         return self.call("GET", f"{self.base}/{media_id}", fields="permalink").get("permalink", "")
 
-
-# The renewed token is kept in the repo, encrypted with a key made from the first token.
-# That first token exists only in GitHub's secret store, so one secret is enough.
-def _box(secret):
-    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(b"instagram-autoposter:" + secret.encode()).digest()))
-
-
-def seal(secret, token):
-    return _box(secret).encrypt(token.encode()).decode()
-
-
-def unseal(secret, sealed):
-    try:
-        return _box(secret).decrypt(sealed.encode()).decode()
-    except InvalidToken:
-        raise ApiError("The saved token cannot be read. Generate a new one and update IG_TOKEN.") from None
-
-
-def fingerprint(secret):
-    """Tells one token from another without revealing it."""
-    return hashlib.sha256(b"instagram-autoposter-mark:" + secret.encode()).hexdigest()[:12]

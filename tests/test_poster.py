@@ -28,10 +28,10 @@ class Fake(http.server.BaseHTTPRequestHandler):
         s = self.server
         s.calls.append((self.command, path, params))
         tail = path.rsplit("/", 1)[-1]
-        if tail == "refresh_access_token":
-            return self.reply({"access_token": "RENEWED", "expires_in": 5184000})
-        if tail == "me":
-            return self.reply({"user_id": "42", "username": "shop"})
+        if tail == "debug_token":
+            return self.reply({"data": {"expires_at": s.expires_at}})
+        if tail == "assigned_instagram_accounts":
+            return self.reply({"data": [{"id": "41", "username": "other"}, {"id": "42", "username": "shop"}]})
         if tail == "media":
             url = params.get("image_url") or params.get("video_url") or ""
             if s.reject_host and s.reject_host in url:
@@ -78,7 +78,7 @@ class Flow(unittest.TestCase):
         (self.root / "products.csv").write_text(csv, "utf-8")
         self.web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake)
         self.web.calls, self.web.published, self.web.boxes = [], [], 0
-        self.web.reject_host, self.web.lose_reply = None, False
+        self.web.reject_host, self.web.lose_reply, self.web.expires_at = None, False, 0
         threading.Thread(target=self.web.serve_forever, daemon=True).start()
         self.addCleanup(self.web.server_close)
         self.addCleanup(self.web.shutdown)
@@ -87,7 +87,7 @@ class Flow(unittest.TestCase):
         for p in (mock.patch.object(data, "ROOT", self.root), mock.patch.object(render, "ROOT", self.root),
                   mock.patch.object(app, "ROOT", self.root), mock.patch.object(app, "wait_public"),
                   mock.patch.object(instagram, "Instagram",
-                                    lambda t, v: real(t, v, host=host, wait=lambda s: None)),
+                                    lambda t, v, h: real(t, v, h, host=host, wait=lambda s: None)),
                   mock.patch.dict(os.environ, {"IG_TOKEN": "FIRST", "GITHUB_REPOSITORY": "me/shop"})):
             p.start()
             self.addCleanup(p.stop)
@@ -132,22 +132,29 @@ class Flow(unittest.TestCase):
         state = self.go()
         self.assertEqual((state["posts"]["P1"]["status"], state["posts"]["P2"]["status"]), ("failed", "posted"))
 
-    def test_token_is_renewed_sealed_and_reused(self):
+    def test_posts_to_the_account_in_the_config(self):
         self.go()
-        s = data.load_state()
-        self.assertEqual(len(s["posts"]), 1)
-        s["token"] = {**s["token"], "since": (datetime.now(timezone.utc) - timedelta(days=8)).isoformat()}
-        data.save_state(s)
-        self.go()
-        self.assertNotIn("RENEWED", (self.root / "state.json").read_text())
-        self.go()
-        self.assertEqual(self.web.calls[-1][2]["access_token"], "RENEWED")
-        s = data.load_state()
-        del s["posts"]["P1"]
-        data.save_state(s)
-        with mock.patch.dict(os.environ, {"IG_TOKEN": "REPLACED"}):
+        self.assertTrue(all("/42/" in c[1] for c in self.web.calls if c[0] == "POST"))
+        self.cfg["handle"] = "@missing"
+        with self.assertRaisesRegex(instagram.ApiError, "@other, @shop"):
             self.go()
-        self.assertEqual(self.web.calls[-1][2]["access_token"], "REPLACED")
+        self.assertEqual(len(self.web.published), 1)
+
+    def test_warns_once_a_week_when_the_token_ends_soon(self):
+        self.web.expires_at = int((datetime.now(timezone.utc) + timedelta(days=5)).timestamp())
+        with self.assertRaisesRegex(instagram.ApiError, "stops working"):
+            self.go()
+        self.assertEqual(data.load_state()["posts"]["P1"]["status"], "posted")
+        self.go()
+        s = data.load_state()
+        s["token"]["checked"] = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat()
+        data.save_state(s)
+        with self.assertRaisesRegex(instagram.ApiError, "stops working"):
+            self.go()
+
+    def test_check_never_posts(self):
+        app.cmd_check(self.cfg)
+        self.assertEqual({c[0] for c in self.web.calls}, {"GET"})
 
     def test_practice_mode_and_samples_never_post(self):
         app.cmd_run({**self.cfg, "live": False}, True)
