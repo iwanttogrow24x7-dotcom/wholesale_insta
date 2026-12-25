@@ -105,8 +105,8 @@ def draw_panel(im, p, cfg, top, bottom, right=W - 64):
         d.text((x, y), lines[0], font=fnt, fill=c["text"])
     d.text((x, bottom), cfg["call_to_action"], font=font("Inter-SemiBold", 34), fill=c["accent"], anchor="ls")
     hf = font("Inter-SemiBold", 34)
-    if d.textlength(cfg["call_to_action"], font=hf) + d.textlength(cfg["handle"], font=hf) + 40 < right - x:
-        d.text((right, bottom), cfg["handle"], font=hf, fill=c["text"], anchor="rs")
+    if d.textlength(cfg["call_to_action"], font=hf) + d.textlength(cfg["brand"], font=hf) + 40 < right - x:
+        d.text((right, bottom), cfg["brand"], font=hf, fill=c["text"], anchor="rs")
 
 
 def card(p, cfg, photo):
