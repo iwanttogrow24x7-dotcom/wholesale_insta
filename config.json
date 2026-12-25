@@ -7,7 +7,7 @@
   "timezone": "Asia/Kolkata",
   "post_times": ["11:00", "19:00"],
   "late_limit_hours": 4,
-  "hashtags": ["wholesale", "wholesaler", "bulkorders"],
+  "hashtags": ["stationery", "stationerywholesaler", "wholesale", "bulkorders"],
   "colors": {"panel": "#0F3D33", "text": "#FBF6EA", "accent": "#F2B33D"},
   "api_version": "v26.0"
 }

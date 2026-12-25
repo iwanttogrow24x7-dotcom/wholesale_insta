@@ -74,7 +74,7 @@ class Flow(unittest.TestCase):
         sh("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "start")
         sh("git", "remote", "add", "origin", str(self.tmp / "remote"))
         sh("git", "push", "-qu", "origin", "main")
-        csv = (self.root / "products.csv").read_text("utf-8").replace("SAMPLE-", "P")
+        csv = (SRC / "tests/products.csv").read_text("utf-8").replace("SAMPLE-", "P")
         (self.root / "products.csv").write_text(csv, "utf-8")
         self.web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake)
         self.web.calls, self.web.published, self.web.boxes = [], [], 0
@@ -151,7 +151,7 @@ class Flow(unittest.TestCase):
 
     def test_practice_mode_and_samples_never_post(self):
         app.cmd_run({**self.cfg, "live": False}, True)
-        shutil.copy(SRC / "products.csv", self.root)
+        shutil.copy(SRC / "tests/products.csv", self.root)
         with self.assertRaises(data.SetupError):
             self.go()
         self.assertEqual(self.web.calls, [])
