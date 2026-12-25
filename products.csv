@@ -1,0 +1,4 @@
+id,name,price,unit,moq,details,photos,format,post_at
+SAMPLE-1,Sample Cotton Kurti,249,piece,50 pieces,"Sizes S to XXL, 6 colours",sample-1.jpg,image,
+SAMPLE-2,Sample Steel Water Bottle 1 Litre,185,piece,100 pieces,"Single wall, food grade steel",sample-2.jpg,reel,
+SAMPLE-3,Sample Canvas Tote Bag,72,piece,200 pieces,"Logo printing available",sample-3.jpg;sample-3b.jpg,carousel,

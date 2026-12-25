@@ -1,0 +1,13 @@
+{
+  "live": false,
+  "brand": "Your Brand",
+  "handle": "@yourhandle",
+  "call_to_action": "DM to order wholesale",
+  "currency": "₹",
+  "timezone": "Asia/Kolkata",
+  "post_times": ["11:00", "19:00"],
+  "late_limit_hours": 4,
+  "hashtags": ["wholesale", "wholesaler", "bulkorders"],
+  "colors": {"panel": "#0F3D33", "text": "#FBF6EA", "accent": "#F2B33D"},
+  "api_version": "v26.0"
+}

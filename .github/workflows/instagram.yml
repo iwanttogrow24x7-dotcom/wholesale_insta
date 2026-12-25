@@ -1,0 +1,44 @@
+name: Instagram poster
+
+on:
+  schedule:
+    # Looks for something due twice an hour. The posting times are in config.json.
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        default: preview
+        options: [preview, check, post-now]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-poster
+
+jobs:
+  poster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - name: Run
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          ACTION: ${{ inputs.action || 'run' }}
+        run: python -m poster "$ACTION"
+      - if: inputs.action == 'preview'
+        uses: actions/upload-artifact@v7
+        with:
+          name: previews
+          path: previews/
