@@ -7,12 +7,13 @@ Approved design: **B, pop** (2026-12-26), 1080 x 1080, with a background colour 
 - **Design slides** (the main photo and one per design, colour or print) all use the same full layout: price sticker, MOQ, delivery, size and highlight, footer. No design slide leaves any of them out.
 - **Inside, detail and close-up slides** show only the title, the photo and the brand footer. Never price or MOQ, not even in the footer. In a product folder, the word `inside`, `detail` or `close-up` in the photo's file name marks one. In product.json it is `"detail": true`.
 - **One background for the whole post**, chosen on purpose: the product must stand out from it in every photo, and its colour should also occur in the product. The person can override it for one picture by ending the photo's file name with `bg` and a colour, such as `Hello Kitty - bg mint.png` (in product.json: `"theme"` on that slide, or `"main_theme"` for the main picture). Order: file name, then `Background` in details.txt, then the automatic choice.
+- **Any background colour the person names is accepted.** Without a tuned set in the template, the light background, strip, text and price sticker are made from it automatically. Nobody has to add the colour first. Only a word that is not a colour is reported instead of guessed.
 
 ## Making an ad
 
 1. `python3 cut_out.py photo.png products/<CODE>/main.png`, then zoom in and check the edges.
 2. Copy `products/BOTTLE-680ML/product.json` to `products/<CODE>/`, fill it in, and remove `image_box`, `shadows`, `pop_image_box` and `pop_shadows` so the product is placed automatically.
-3. Set `"theme"` to `blue`, `lilac`, `yellow`, `peach` or `mint`. It applies to every slide. Leave it out and the best one for all design photos is chosen by the rule above.
+3. Set `"theme"` to `blue`, `lilac`, `yellow`, `peach`, `mint` or `pink`, which are tuned by hand, or to any colour as `#rrggbb`, which is turned into a light shade with matching strip and text. It applies to every slide. Leave it out and the best one for all design photos is chosen by the rule above.
 4. `node make_pop_ad.js products/<CODE> <output-folder>` writes `<CODE>` (the main ad), then `<CODE>-2`, `<CODE>-3` and so on for each entry in `slides`, each as PNG and JPEG.
 
 One swipe post per product: the main ad, then one slide per design, colour or print, then inside views:

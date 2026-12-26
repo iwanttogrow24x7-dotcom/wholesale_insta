@@ -40,14 +40,25 @@ def find_product(photo):
         holes, _ = ndimage.label(ndimage.binary_fill_holes(solid) & ~solid)
         wide = np.unique(holes[shrink(holes > 0, 4)])
         added |= np.isin(holes, wide[wide > 0])
-        return np.maximum(alpha, ndimage.gaussian_filter(added * 255.0, 0.6 * px).astype("uint8"))
+        alpha = np.maximum(alpha, ndimage.gaussian_filter(added * 255.0, 0.6 * px).astype("uint8"))
+        # Closes specks, and see-through spots away from the edge.
+        gaps, _ = ndimage.label(alpha < 128)
+        solid = (np.bincount(gaps.ravel()) < 150 * px * px)[gaps] | (alpha >= 128)
+        return np.where(shrink(solid, 2), 255, alpha).astype("uint8")
 
-    # On a plain, colourless background everything colourful is product. Shadows are not colourful.
+    # On a plain, colourless background everything colourful is product. A shadow can
+    # be tinted, but it fades into the background, while the product has an edge.
     rgb = np.asarray(photo).astype("float32")
     colour = ndimage.gaussian_filter(rgb.max(2) - rgb.min(2), 1.5 * px)
     rim = max(2, round(8 * px))
-    if np.median(np.concatenate([colour[:rim].ravel(), colour[:, :rim].ravel(), colour[:, -rim:].ravel()])) < 8:
-        alpha = put_back(colour > 14, alpha)
+    frame = np.ones(colour.shape, bool)
+    frame[rim:-rim, rim:-rim] = False
+    if np.median(colour[frame]) < 8:
+        slope = sum(ndimage.gaussian_gradient_magnitude(rgb[..., c], px) for c in range(3)) * px
+        parts, _ = ndimage.label(slope < 12)
+        behind = np.unique(parts[frame & (colour < 8)])
+        faded = grow(np.isin(parts, behind[behind > 0]), 3)
+        alpha = put_back((colour > 14) & ~faded, alpha)
     alpha = put_back(ask("u2net", photo) > 200, alpha)
 
     # Bits of the old background are faint or lie apart from the product.

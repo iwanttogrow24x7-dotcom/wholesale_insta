@@ -246,13 +246,13 @@ class Flow(unittest.TestCase):
         self.assertEqual(len(data.load_design("Pen-box")["files"]), 3)
 
     def test_unknown_backgrounds_are_explained(self):
-        self.product("Pen box", ["main.png", "Red - bg gold.png"])
+        self.product("Pen box", ["main.png", "Red - bg pnik.png"])
         self.product("Good", ["main - bg purple.png"])
-        self.product("Text", details="Price: 1/piece\nMOQ: 8\nDelivery: Anywhere\nBackground: gold\n")
+        self.product("Text", details="Price: 1/piece\nMOQ: 8\nDelivery: Anywhere\nBackground: wibble\n")
         self.design("Good")
         page = (self.root / "designs/README.md").read_text("utf-8")
-        self.assertIn("'gold' in the photo name 'Red - bg gold.png' is not available. Use one of: blue", page)
-        self.assertIn("Background 'gold' in details.txt is not available", page)
+        self.assertIn("Photo name 'Red - bg pnik.png': 'pnik' is not a colour I know. Did you mean pink?", page)
+        self.assertIn("Background in details.txt: 'wibble' is not a colour I know", page)
 
     @unittest.skipUnless(shutil.which("node"), "needs node and playwright")
     def test_each_picture_gets_its_background(self):
@@ -276,7 +276,7 @@ class Labels(unittest.TestCase):
         for name in ("IMG_2041.jpg", "20261226_1015.jpg", "main.png", "main 2.png", "image (3).png", "1.jpg",
                      "WhatsApp Image 2026-12-26 at 10.15.30.jpeg", "DSC00012.jpg", "Screenshot 2026-12-26.png"):
             self.assertEqual(designs.label(Path(name)), "", name)
-        for name, text in (("sky blue 2.jpg", "Sky blue"), ("Red.png", "Red"), ("pink_panda.jpg", "Pink panda"),
+        for name, text in (("sky blue 2.jpg", "Sky Blue"), ("Sky blue.jpg", "Sky blue"), ("hello kitty - bg pink.png", "Hello Kitty"), ("inside.png", "Inside"), ("Red.png", "Red"), ("pink_panda.jpg", "Pink Panda"),
                            ("Dark-green (2).png", "Dark-green"), ("Image print.png", "Image print")):
             self.assertEqual(designs.label(Path(name)), text)
 
@@ -289,11 +289,26 @@ class Labels(unittest.TestCase):
     def test_background_in_the_photo_name(self):
         for name, want in (("Hello Kitty - bg mint.png", ("Hello Kitty", "mint")), ("main - bg yellow.png", ("main", "yellow")),
                            ("blue_2_BG_Peach.jpg", ("blue_2", "peach")), ("Blue - bg mint 2.jpg", ("Blue 2", "mint")),
-                           ("Blue.jpg", ("Blue", None)), ("Kitty - bg.png", ("Kitty", ""))):
+                           ("Blue.jpg", ("Blue", None)), ("Kitty_bg_sky-blue.jpg", ("Kitty", "sky blue")), ("Kitty - bg.png", ("Kitty", ""))):
             self.assertEqual(data.split_name(Path(name)), want, name)
         self.assertEqual(designs.label(Path("Hello Kitty - bg mint.png")), "Hello Kitty")
         self.assertEqual(designs.label(Path("IMG_2041 - bg mint.png")), "")
         self.assertTrue(designs.is_detail(Path("What's inside - bg blue.png")))
+
+    def test_any_colour_name_works(self):
+        for name, want in (("purple", "lilac"), ("mint", "mint"), ("Sky Blue", "#87ceeb"), ("cream", "#fff1c9"), ("dark green", "#006400"),
+                           ("pastel green", "#008000"), ("hot pink", "#ff69b4"), ("light mint", "mint"), ("pnik", None), ("very", None)):
+            self.assertEqual(data.theme_of(name), want, name)
+
+    def test_caption_names_the_size_once(self):
+        p = {"name": "A5 diary", "size": "A5", "price": "1", "unit": "per piece", "moq": "4", "highlight": "",
+             "delivery": "Anywhere", "delivery_note": ""}
+        cfg = {"currency": "", "hashtags": [], "call_to_action": "DM", "handle": "@shop"}
+        first = lambda **change: data.caption({**p, **change}, cfg).splitlines()[0]
+        self.assertEqual(first(), "A5 diary")
+        self.assertEqual(first(name="Diary"), "Diary A5")
+        self.assertEqual(first(name="A50 diary"), "A50 diary A5")
+        self.assertEqual(first(size=""), "A5 diary")
 
 
 class Times(unittest.TestCase):
