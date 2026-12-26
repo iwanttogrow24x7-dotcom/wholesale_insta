@@ -2,17 +2,17 @@
 
 **This `products` folder is the only place photos and details are read from.** One folder is one product and becomes one Instagram post.
 
-Copy this finished example: [A5 Spiral Notebook Set](A5%20Spiral%20Notebook%20Set)
+Copy this finished example: [A5 Fancy spiral diary with pen & sticky notes](A5%20Fancy%20spiral%20diary%20with%20pen%20%26%20sticky%20notes)
 
 ```
 products/
-  A5 Spiral Notebook Set/     name the folder after the product
-    main.png                  first picture
-    Cinnamoroll.png           one photo per design, colour or print
-    Hello Kitty.png
-    My Melody.png
-    What's inside.png         inside view
-    details.txt               price, MOQ and the rest
+  A5 Fancy spiral diary with pen & sticky notes/   name the folder after the product
+    main kuromi - bg purple.png      first picture
+    cinnamoroll - bg blue.png        one photo per design, colour or print
+    hello kitty - bg pink.png
+    my melody - bg pink.png
+    inside.png                       inside view
+    details.txt                      price, MOQ and the rest
 ```
 
 ## Steps
