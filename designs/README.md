@@ -4,22 +4,6 @@ Made automatically from the `products` folder. Nothing is posted before you appr
 
 ## Waiting for your approval
 
-### A5 Fancy fur unicorn diary
-
-<img src="A5-Fancy-fur-unicorn-diary/1.jpg" width="260"> <img src="A5-Fancy-fur-unicorn-diary/2.jpg" width="260"> <img src="A5-Fancy-fur-unicorn-diary/3.jpg" width="260">
-
-```
-A5 Fancy fur unicorn diary
-
-Price: ₹158 per piece
-Minimum order: 4 pieces
-Delivery anywhere. Delivery charges extra
-
-DM to order wholesale @shop.voidstar
-
-#stationery #stationerywholesaler #wholesale #bulkorders
-```
-
 ### A5 Fancy spiral diary with pen & sticky notes
 
 <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/1.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/2.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/3.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/4.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/5.jpg" width="260">
@@ -28,6 +12,24 @@ DM to order wholesale @shop.voidstar
 A5 Fancy spiral diary with pen & sticky notes
 
 Price: ₹151 per piece
+Minimum order: 4 pieces
+Delivery anywhere. Delivery charges extra
+
+DM to order wholesale @shop.voidstar
+
+#stationery #stationerywholesaler #wholesale #bulkorders
+```
+
+## Approved
+
+### A5 Fancy fur unicorn diary
+
+<img src="A5-Fancy-fur-unicorn-diary/1.jpg" width="260"> <img src="A5-Fancy-fur-unicorn-diary/2.jpg" width="260"> <img src="A5-Fancy-fur-unicorn-diary/3.jpg" width="260">
+
+```
+A5 Fancy fur unicorn diary
+
+Price: ₹158 per piece
 Minimum order: 4 pieces
 Delivery anywhere. Delivery charges extra
 
