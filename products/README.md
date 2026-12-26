@@ -1,24 +1,51 @@
 # Add a product
 
-1. On your computer, make a folder named after the product, such as `Gel pen box`.
-2. Put the photos in it.
-   - The photo named `main` becomes the first picture, with the price.
-   - Every other photo becomes its own slide. Name it after the colour or print, such as `Blue.jpg`, and that name is its title.
-   - For two photos of one colour, use `Blue.jpg` and `Blue 2.jpg`.
-   - Use at most 10 photos: JPG, PNG, WEBP or HEIC. Plain backgrounds work best, because the background is removed.
+**This `products` folder is the only place photos and details are read from.** One folder is one product and becomes one Instagram post.
+
+Copy this finished example: [A5 Spiral Notebook Set](A5%20Spiral%20Notebook%20Set)
+
+```
+products/
+  A5 Spiral Notebook Set/     name the folder after the product
+    main.png                  first picture
+    Cinnamoroll.png           one photo per design, colour or print
+    Hello Kitty.png
+    My Melody.png
+    What's inside.png         inside view
+    details.txt               price, MOQ and the rest
+```
+
+## Steps
+
+1. On your computer, make a folder named after the product.
+2. Put in the raw photos, as they come from the camera, and name them:
+
+   | File name | What you get |
+   | --- | --- |
+   | `main` | First picture: product name, price, MOQ and delivery |
+   | The design, colour or print, such as `Hello Kitty` | Its own slide with that title and the same price, MOQ and delivery |
+   | A name with the word `inside`, `detail` or `close-up`, such as `What's inside` | A plain slide with that title. It never shows price or MOQ |
+
+   For two photos of one design, use `Blue.jpg` and `Blue 2.jpg`. Use at most 10 photos: JPG, PNG, WEBP or HEIC.
+   Show the whole product, with nothing cut off, on a plain background. The background is removed for you.
 3. Download [details.txt](_COPY%20ME/details.txt), put it in the folder and fill it in:
 
-```
-Name: Gel pen box
-Price: 120/box
-MOQ: 10 boxes
-Delivery: Delivery anywhere
-Delivery note: Delivery charges extra
-```
+   ```
+   Name: Spiral Notebook Set
+   Price: 151/piece
+   MOQ: 4
+   Delivery: Delivery anywhere
+   Delivery note: Delivery charges extra
+   Size: A5
+   Highlight: With pen & sticky notes
+   Background: yellow
+   ```
 
 4. [Open the upload page](https://github.com/iwanttogrow24x7-dotcom/wholesale_insta/upload/claude/project-thread-rv5qoj/products), drag the whole folder in and click **Commit changes**.
+5. After a few minutes, look at the result in [designs](../designs/README.md). Nothing is posted before you approve it.
 
-These lines are optional: `Size`, `Highlight`, `Background` (blue, lilac, yellow, peach or mint; left out, it matches the photo)
-and `Post at` (an exact time, such as `2027-01-31 18:30`).
+`Size`, `Highlight` and `Background` are optional. `Highlight` is one short selling point. `Background` is blue, lilac, yellow, peach
+or mint, and every slide of the product uses it. Left out, the one that suits the photos best is chosen. `Post at` sets an exact
+time, such as `2027-01-31 18:30`.
 
 To hold a product back, start its folder name with `_`. Renaming the folder of a posted product posts it again.

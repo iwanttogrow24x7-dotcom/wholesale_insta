@@ -15,11 +15,14 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import data
+from .cut_out import cut_out
 from .repo import push
 
 ROOT = data.ROOT
 CAMERA_NAME = re.compile(r"(img|dsc|dcim|pxl|photo|image|picture|screenshot|whatsapp|main|untitled)?[\W\d_]*$|"
                          r"(img|dsc|pxl|screenshot|whatsapp|chatgpt|gemini)[\W_].*", re.I)
+
+DETAIL = re.compile(r"\b(inside|details?|close[\s-]?up)\b", re.I)
 
 
 def label(photo):
@@ -30,33 +33,9 @@ def label(photo):
     return text[0].upper() + text[1:]
 
 
-def cut_out(photo, target):
-    """Removes the background, unless the picture has none, and crops to the product."""
-    from PIL import Image, ImageOps
-    from pillow_heif import register_heif_opener
-    register_heif_opener()
-    with Image.open(photo) as im:
-        im = ImageOps.exif_transpose(im)
-        im.thumbnail((2400, 2400))
-        rgba = im.convert("RGBA")
-    if rgba.getchannel("A").getextrema()[0] > 20:
-        from rembg import new_session, remove
-        cut_out.session = getattr(cut_out, "session", None) or new_session("isnet-general-use")
-        rgba = remove(rgba.convert("RGB"), session=cut_out.session)
-        # Bits of the old background are faint or lie apart from the product.
-        import numpy as np
-        from scipy import ndimage
-        alpha = np.asarray(rgba.getchannel("A"))
-        parts, count = ndimage.label(alpha > 128)
-        if count:
-            sizes = np.bincount(parts.ravel())[1:]
-            big = np.isin(parts, np.flatnonzero(sizes >= 0.01 * sizes.max()) + 1)
-            near = ndimage.binary_dilation(big, iterations=6)
-            rgba.putalpha(Image.fromarray(np.where(near, alpha, 0).astype("uint8")))
-    solid = rgba.getchannel("A").point(lambda a: 255 if a > 20 else 0)
-    if solid.histogram()[255] < 0.02 * rgba.width * rgba.height:
-        raise data.SetupError(f"No product could be found in the photo {photo.name}. Try a plainer background.")
-    rgba.crop(solid.getbbox()).save(target)
+def is_detail(photo):
+    """Photos of the inside or of a detail get a plain slide without price and MOQ."""
+    return bool(DETAIL.search(photo.stem.replace("_", " ")))
 
 
 def draw(p, cfg, out):
@@ -70,7 +49,7 @@ def draw(p, cfg, out):
             names[photo.name] = f"{i}.png"
             cut_out(photo, work / f"{i}.png")
         spec["main_image"] = "0.png"
-        spec["slides"] = [{"image": names[f.name], "label": label(f)} for f in p["photos"][1:]]
+        spec["slides"] = [{"image": names[f.name], "label": label(f), "detail": is_detail(f)} for f in p["photos"][1:]]
         # Optional hand-made settings for the template, written with the folder's own file names.
         extra = p["folder"] / "design.json"
         if extra.exists():

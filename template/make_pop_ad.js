@@ -1,10 +1,13 @@
 // Pop ad (design B), 1080 x 1080, with a background colour chosen per product.
 // Usage: node make_pop_ad.js products/<CODE> <output-folder> [theme] [--strict]
 // Writes <CODE> (main ad), then <CODE>-2, <CODE>-3... for each entry in "slides", as PNG and JPEG.
-//   { "image": "red.png", "label": "Red" }  one per colour or print. Without a label the product
-//   name is shown. Optional: "note", "theme", "image_box", and "rise": true for a close-up whose
+//   { "image": "red.png", "label": "Red" }  one per design, colour or print. It gets the same
+//   price, MOQ and delivery as the main ad. Without a label the product name is shown.
+//   { "image": "open.png", "label": "What's inside", "detail": true }  an inside or detail view. It never
+//   shows price or MOQ. Optional: "note", "image_box", and "rise": true for a close-up whose
 //   cut-off bottom edge sits on the band.
-// "theme" is a name from THEMES, an object with the same keys, or left out to match the photo.
+// "theme" is a name from THEMES, an object with the same keys, or left out to choose one that
+// suits the photos. All slides of a product share it.
 // --strict stops with an error when a required detail is missing, instead of drawing a
 // [PLACEHOLDER]. Use it for unattended runs. Needs Playwright.
 const fs = require('fs'), path = require('path');
@@ -34,38 +37,50 @@ const THEMES = {
   yellow: { glow: '#fff0a0', mid: '#ffdc3f', edge: '#ffcb1a', strip: '#6b46cc', ink: '#3a1f86', sticker: '#e8385a', stickerText: '#fff' },
   lilac: { glow: '#ffffff', mid: '#dccdff', edge: '#bfa6fa', strip: '#5a37b8', ink: '#33197d', sticker: '#ffd52e', stickerText: '#33197d' },
   blue: { glow: '#e9f7ff', mid: '#a9dcfb', edge: '#7cc4f2', strip: '#1f5fae', ink: '#123c78', sticker: '#ffd52e', stickerText: '#123c78' },
-  peach: { glow: '#fff3ea', mid: '#ffd3b8', edge: '#ffbb96', strip: '#a93a2c', ink: '#6d1f18', sticker: '#d92b50', stickerText: '#fff' },
+  peach: { glow: '#fff3ea', mid: '#ffd3b8', edge: '#ffbb96', strip: '#8c2f63', ink: '#5a1a40', sticker: '#d92b50', stickerText: '#fff' },
   mint: { glow: '#effcf4', mid: '#b9ebcd', edge: '#92dab0', strip: '#17694a', ink: '#0e4732', sticker: '#ffd52e', stickerText: '#0e4732' },
 };
-// Finds the photo's main colour and returns the theme closest to it.
-const matchPhoto = async (page, file) => {
-  await page.setContent(`<img src="${img(file)}">`);
-  const hue = await page.evaluate(async () => {
-    const i = document.images[0];
-    await i.decode();
-    const k = document.createElement('canvas'), g = k.getContext('2d');
-    k.width = k.height = 100;
-    g.drawImage(i, 0, 0, 100, 100);
-    const d = g.getImageData(0, 0, 100, 100).data, bins = Array(36).fill(0);
-    let solid = 0;
-    for (let n = 0; n < d.length; n += 4) {
-      if (d[n + 3] < 200) continue;
-      solid++;
-      const [r, gr, b] = [d[n], d[n + 1], d[n + 2]], max = Math.max(r, gr, b), span = max - Math.min(r, gr, b);
-      if (max < 50 || span / max < 0.25) continue;
-      const h = max === r ? ((gr - b) / span + 6) % 6 : max === gr ? (b - r) / span + 2 : (r - gr) / span + 4;
-      bins[Math.floor(h * 6) % 36] += span / 255;
+// Chooses one background for the whole post: the product has to stand out from it in every
+// photo, and of the backgrounds where it does, the one whose colour is also in the product wins.
+const matchPhotos = async (page, files) => {
+  await page.setContent(files.map(f => `<img src="${img(path.join(dir, f))}">`).join(''));
+  const best = await page.evaluate(async themes => {
+    const lab = c => {
+      const [r, g, b] = c.map(v => (v /= 255) > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92);
+      const [x, y, z] = [(0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505, 0.2126 * r + 0.7152 * g + 0.0722 * b, (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089]
+        .map(v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+      return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+    };
+    const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const score = themes.map(([name, hex]) => ({ name, lab: lab([1, 3, 5].map(n => parseInt(hex.slice(n, n + 2), 16))), contrast: Infinity, shared: 0 }));
+    for (const i of document.images) {
+      await i.decode();
+      const k = document.createElement('canvas'), g = k.getContext('2d');
+      k.width = k.height = 100;
+      g.drawImage(i, 0, 0, 100, 100);
+      const d = g.getImageData(0, 0, 100, 100).data, px = [];
+      for (let n = 0; n < d.length; n += 4) if (d[n + 3] > 200) px.push(lab([d[n], d[n + 1], d[n + 2]]));
+      if (!px.length) throw new Error('the picture is empty');
+      // The most common colour is the product's own colour.
+      const bins = {};
+      for (const c of px) (bins[c.map(v => Math.round(v / 12))] ||= []).push(c);
+      const top = Object.values(bins).sort((a, b) => b.length - a.length)[0];
+      const own = [0, 1, 2].map(n => top.reduce((sum, c) => sum + c[n], 0) / top.length);
+      for (const s of score) {
+        s.contrast = Math.min(s.contrast, far(own, s.lab));
+        // Compares hue only, so that a pale background matches a strong print.
+        const hue = Math.atan2(s.lab[2], s.lab[1]);
+        s.shared += px.filter(c => Math.hypot(c[1], c[2]) > 15 && Math.cos(Math.atan2(c[2], c[1]) - hue) > 0.94).length / px.length;
+      }
     }
-    if (!solid) throw new Error('the picture is empty');
-    const near = bins.map((v, n) => v + bins[(n + 1) % 36] + bins[(n + 35) % 36]);
-    const top = near.indexOf(Math.max(...near));
-    return near[top] / solid < 0.02 ? null : top * 10 + 5;
-  });
-  if (hue === null) return THEMES.blue; // black, white and grey products
-  return hue < 40 || hue >= 320 ? THEMES.peach : hue < 70 ? THEMES.yellow : hue < 170 ? THEMES.mint : hue < 235 ? THEMES.blue : THEMES.lilac;
+    const clear = score.filter(s => s.contrast >= 40);
+    return (clear.length ? clear.sort((a, b) => b.shared - a.shared) : score.sort((a, b) => b.contrast - a.contrast))[0].name;
+  }, Object.entries(THEMES).map(([name, t]) => [name, t.mid]));
+  console.log(`${code}: background ${best}`);
+  return THEMES[best];
 };
-const pickTheme = async (page, choice, file) => {
-  if (!choice || choice === 'auto') return matchPhoto(page, path.join(dir, file));
+const pickTheme = async (page, choice, files) => {
+  if (!choice || choice === 'auto') return matchPhotos(page, files);
   const theme = typeof choice === 'object' ? choice : THEMES[choice];
   if (!theme) fail(`"theme" must be one of: ${Object.keys(THEMES).join(', ')}`);
   return theme;
@@ -97,15 +112,16 @@ h1{font-weight:800;font-size:77px;line-height:.95;letter-spacing:-1px;text-align
 <div class="abs" style="left:0;right:0;top:858px;bottom:0;background:${c.strip}"></div>`;
 const footer = (c, middle, size) => `<div class="abs" style="left:44px;right:56px;top:972px;height:84px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700;font-size:${size}px;white-space:nowrap"><span style="background:#fff;color:${c.ink};border-radius:24px;height:84px;display:flex;align-items:center;gap:12px;padding:0 24px 0 14px;font-weight:800;font-size:36px"><img src="${img(path.join(__dirname, 'logo.png'))}" style="width:68px;height:68px">VOID STAR</span><span>${middle}</span><span>DM @shop.voidstar</span></div>`;
 
-const mainAd = c => head(c) + `
-<div class="abs" style="left:60px;right:60px;top:34px"><h1>${get('name')}</h1></div>
-${shadows.map(shadowIn(c)).join('')}<img class="abs" src="${img(path.join(dir, p.main_image))}" ${main ? `style="${main}"` : 'data-auto="main"'}>
+const ad = (c, title, image, own) => head(c) + `
+<div class="abs" style="left:60px;right:60px;top:34px"><h1>${title ? esc(title) : get('name')}</h1></div>
+${(own ? shadows : AUTO_SHADOWS).map(shadowIn(c)).join('')}<img class="abs" src="${img(path.join(dir, image))}" ${own && main ? `style="${main}"` : 'data-auto="main"'}>
 <div class="abs sticker"><div style="font-size:27px">Wholesale price</div><div id="price" style="font-size:112px;font-weight:800;line-height:.95;letter-spacing:-3px;white-space:nowrap">₹${get('price')}</div><div style="font-size:33px">${get('unit')}</div></div>
 <div class="abs badge" style="left:44px;top:262px;width:216px">${BOX}<div style="font-size:28px;font-weight:700">MOQ</div><div style="font-size:42px;font-weight:800">${get('moq')}</div></div>
 <div class="abs badge" style="left:838px;top:556px;width:204px">${TRUCK}<div style="font-size:35px;font-weight:800;line-height:.95">${get('delivery')}</div>${p.delivery_note ? `<div style="font-size:24px;font-weight:600;margin-top:8px">${esc(p.delivery_note)}</div>` : ''}</div>
 ${footer(c, features, 32)}`;
 
-const slide = (c, v) => {
+const isDetail = v => v.detail || v.rise;
+const detail = (c, v) => {
   const title = v.label || v.title;
   const box = v.image_box;
   const place = box ? `left:${box.x}px;top:${box.y}px;width:${box.width}px`
@@ -116,7 +132,7 @@ const slide = (c, v) => {
 <div class="abs" style="left:60px;right:60px;top:34px"><h1 style="font-size:${title ? 104 : 77}px">${title ? esc(title) : get('name')}</h1></div>
 ${under}<img class="abs" src="${img(path.join(dir, v.image))}" ${place ? `style="${place}"` : 'data-auto="slide"'}>
 ${v.note ? `<div class="abs badge" style="left:44px;top:262px;width:250px;padding:22px 18px;font-size:36px;font-weight:800;line-height:1">${esc(v.note)}</div>` : ''}
-${footer(c, `₹${get('price')} ${get('unit')}, MOQ ${get('moq')}`, 28)}`;
+${footer(c, '', 32)}`;
 };
 
 // Runs in the page.
@@ -140,12 +156,11 @@ const placeAuto = () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1080 } });
   fs.mkdirSync(out, { recursive: true });
-  const mainTheme = await pickTheme(page, themeArg || p.theme, p.main_image);
-  const pages = [mainAd(mainTheme)];
+  const theme = await pickTheme(page, themeArg || p.theme, [p.main_image, ...(p.slides || []).filter(v => !isDetail(v)).map(v => v.image)]);
+  const pages = [ad(theme, '', p.main_image, true)];
   for (const v of p.slides || []) {
     if (!v.image) fail('a slide has no image');
-    // Colour slides match their own photo; close-ups keep the main ad's colour.
-    pages.push(slide(v.theme || !v.rise ? await pickTheme(page, v.theme, v.image) : mainTheme, v));
+    pages.push(isDetail(v) ? detail(theme, v) : ad(theme, v.label || v.title, v.image));
   }
   for (const [i, html] of pages.entries()) {
     await page.setContent(html);

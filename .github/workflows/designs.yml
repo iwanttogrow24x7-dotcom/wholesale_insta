@@ -32,7 +32,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.rembg
-          key: rembg-isnet-general-use
+          key: rembg-birefnet-general-lite-u2net
       - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium
       - name: Make designs
         env:
