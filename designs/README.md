@@ -2,6 +2,13 @@
 
 Made automatically from the `products` folder. Nothing is posted before you approve it.
 
+## Needs your help
+
+### A5 Fancy spiral diary with pen & sticky notes
+
+- The background 'pink' in the photo name 'hello kitty - bg pink.png' is not available. Use one of: blue, lilac, yellow, peach, mint.
+- The background 'pink' in the photo name 'mymelody - bg pink.png' is not available. Use one of: blue, lilac, yellow, peach, mint.
+
 ## Posted
 
 ### BOTTLE-680ML
