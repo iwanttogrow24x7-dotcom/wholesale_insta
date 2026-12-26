@@ -2,7 +2,7 @@
 
 Made automatically from the `products` folder. Nothing is posted before you approve it.
 
-## Waiting for your approval
+## Approved
 
 ### Test item
 
