@@ -241,6 +241,12 @@ class Labels(unittest.TestCase):
                            ("Dark-green (2).png", "Dark-green"), ("Image print.png", "Image print")):
             self.assertEqual(designs.label(Path(name)), text)
 
+    def test_inside_and_detail_photos_are_recognised_by_name(self):
+        for name in ("What's inside.png", "inside_2.jpg", "Detail pocket.jpg", "Lid close-up.png", "Closeup.jpg"):
+            self.assertTrue(designs.is_detail(Path(name)), name)
+        for name in ("main.png", "Hello Kitty.png", "Insider blue.jpg", "Blue 2.jpg"):
+            self.assertFalse(designs.is_detail(Path(name)), name)
+
 
 class Times(unittest.TestCase):
     cfg = {"timezone": "Asia/Kolkata", "post_times": ["11:00", "23:00"], "late_limit_hours": 4}

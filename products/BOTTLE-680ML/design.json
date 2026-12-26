@@ -35,6 +35,7 @@
   "slides": [
     {
       "label": "2 ways to drink",
+      "detail": true,
       "image": "lid-closeup.png",
       "note": "Flip-open lid with straw",
       "rise": true,
