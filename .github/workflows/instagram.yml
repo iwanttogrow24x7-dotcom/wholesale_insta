@@ -30,6 +30,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - run: pip install -q "Pillow>=11"  # data.py uses its list of colour names
       - name: Run
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
