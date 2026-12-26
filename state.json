@@ -1,13 +1,10 @@
 {
   "posts": {
     "BOTTLE-680ML": {
-      "status": "ready",
-      "slot": null,
-      "tries": 0,
-      "files": [
-        "media/BOTTLE-680ML-1.jpg"
-      ],
-      "container": "18041689544683050"
+      "status": "posted",
+      "at": "2026-12-26T01:10:09.102527+00:00",
+      "media_id": "18032014415866262",
+      "link": "https://www.instagram.com/p/DhZI8gliKt9/"
     }
   },
   "slots": [],
