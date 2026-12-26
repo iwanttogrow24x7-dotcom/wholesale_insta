@@ -1,0 +1,8 @@
+Name: 
+Price: /piece
+MOQ: 
+Delivery: Delivery anywhere
+Delivery note: Delivery charges extra
+Size: 
+Highlight: 
+Background: 

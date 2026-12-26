@@ -1,6 +1,5 @@
 {
   "live": false,
-  "brand": "VOID STAR",
   "handle": "@shop.voidstar",
   "call_to_action": "DM to order wholesale",
   "currency": "₹",
@@ -8,6 +7,5 @@
   "post_times": ["11:00", "19:00"],
   "late_limit_hours": 4,
   "hashtags": ["stationery", "stationerywholesaler", "wholesale", "bulkorders"],
-  "colors": {"panel": "#0F3D33", "text": "#FBF6EA", "accent": "#F2B33D"},
   "api_version": "v26.0"
 }

@@ -1,0 +1,48 @@
+{
+  "main_image": "main.png",
+  "theme": "lilac",
+  "pop_image_box": {
+    "x": 172,
+    "y": 200,
+    "width": 650
+  },
+  "pop_shadows": [
+    [
+      387,
+      905,
+      400,
+      70,
+      20,
+      0.55
+    ],
+    [
+      437,
+      928,
+      290,
+      28,
+      7,
+      0.8
+    ],
+    [
+      182,
+      935,
+      210,
+      26,
+      9,
+      0.6
+    ]
+  ],
+  "slides": [
+    {
+      "label": "2 ways to drink",
+      "image": "lid-closeup.png",
+      "note": "Flip-open lid with straw",
+      "rise": true,
+      "image_box": {
+        "x": 208,
+        "y": 176,
+        "width": 760
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Pillow>=11
+pillow-heif>=0.18
+rembg==2.0.98
+onnxruntime>=1.23
+scipy

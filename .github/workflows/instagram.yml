@@ -9,8 +9,8 @@ on:
       action:
         description: What to do
         type: choice
-        default: preview
-        options: [preview, check, post-now]
+        default: check
+        options: [check, post-now]
 
 permissions:
   contents: write
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   poster:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,16 +29,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-          cache: pip
-      - run: pip install -q -r requirements.txt
-      - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
       - name: Run
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           ACTION: ${{ inputs.action || 'run' }}
         run: python -m poster "$ACTION"
-      - if: inputs.action == 'preview'
-        uses: actions/upload-artifact@v7
-        with:
-          name: previews
-          path: previews/

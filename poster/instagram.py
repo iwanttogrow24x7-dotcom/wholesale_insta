@@ -78,12 +78,9 @@ class Instagram:
             self.wait(pause)
         raise ApiError("Instagram is still processing the media")
 
-    def create(self, kind, urls, caption, alt=""):
+    def create(self, urls, caption, alt=""):
         media = f"{self.base}/{self.account()['id']}/media"
-        if kind == "reel":
-            box = self.call("POST", media, media_type="REELS", video_url=urls[0],
-                            caption=caption, share_to_feed="true")["id"]
-        elif kind == "carousel":
+        if len(urls) > 1:
             kids = [self.call("POST", media, image_url=u, is_carousel_item="true", alt_text=alt)["id"] for u in urls]
             for k in kids:
                 self.wait_ready(k)
