@@ -1,0 +1,8 @@
+Name: A5 Fancy fur unicorn diary
+Price: 158/piece
+MOQ: 4
+Delivery: Delivery anywhere
+Delivery note: Delivery charges extra
+Size: A5
+Highlight: 
+Background: 
