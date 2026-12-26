@@ -21,7 +21,7 @@ Anyone can read your product list, prices and upcoming posts. Never put cost pri
    New repository secret**. Name it `IG_TOKEN` and paste the token. Do not put it in any file or chat.
 5. **Test:** open **Actions > Instagram poster > Run workflow** and run these in order:
    - `preview` makes every picture and video. Download them from the bottom of the run's page.
-   - `check` confirms that the token works.
+   - `check` confirms that the token works and may publish. It posts nothing.
    - Set `"live": true` in `config.json`, then run `post-now` to publish the first product.
 
 After that it posts by itself. To stop, set `"live": false`.
@@ -45,8 +45,7 @@ hashtags are in `config.json`. The sample products can never be posted.
 
 - GitHub can start a run late, so expect a post within about an hour of its time.
   A time missed by more than 4 hours is skipped, and the product waits for the next one.
-- The token is never written to the repository. If it has an end date, a run fails from two weeks before,
-  so that GitHub emails you to replace it.
+- The token is never written to the repository. If you replace it, update `IG_TOKEN` and run `check`.
 - If a post fails 3 times it is skipped. A failed run shows red under Actions, and GitHub normally emails you.
 - Reels are silent. Instagram's music library is not used.
 

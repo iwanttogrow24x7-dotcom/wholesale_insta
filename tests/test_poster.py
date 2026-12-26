@@ -28,8 +28,13 @@ class Fake(http.server.BaseHTTPRequestHandler):
         s = self.server
         s.calls.append((self.command, path, params))
         tail = path.rsplit("/", 1)[-1]
-        if tail == "debug_token":
-            return self.reply({"data": {"expires_at": s.expires_at}})
+        if tail == "content_publishing_limit":
+            if s.read_only:
+                return self.reply({"error": {"message": "Requires instagram_content_publish", "code": 10}}, 400)
+            return self.reply({"data": [{"quota_usage": 0}]})
+        if tail == "permissions":
+            return self.reply({"data": [{"permission": "instagram_basic", "status": "granted"},
+                                        {"permission": "instagram_content_publish", "status": "declined"}]})
         if tail == "assigned_instagram_accounts":
             return self.reply({"data": [{"id": "41", "username": "other"}, {"id": "42", "username": "shop"}]})
         if tail == "media":
@@ -78,7 +83,7 @@ class Flow(unittest.TestCase):
         (self.root / "products.csv").write_text(csv, "utf-8")
         self.web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake)
         self.web.calls, self.web.published, self.web.boxes = [], [], 0
-        self.web.reject_host, self.web.lose_reply, self.web.expires_at = None, False, 0
+        self.web.reject_host, self.web.lose_reply, self.web.read_only = None, False, False
         threading.Thread(target=self.web.serve_forever, daemon=True).start()
         self.addCleanup(self.web.server_close)
         self.addCleanup(self.web.shutdown)
@@ -140,20 +145,11 @@ class Flow(unittest.TestCase):
             self.go()
         self.assertEqual(len(self.web.published), 1)
 
-    def test_warns_once_a_week_when_the_token_ends_soon(self):
-        self.web.expires_at = int((datetime.now(timezone.utc) + timedelta(days=5)).timestamp())
-        with self.assertRaisesRegex(instagram.ApiError, "stops working"):
-            self.go()
-        self.assertEqual(data.load_state()["posts"]["P1"]["status"], "posted")
-        self.go()
-        s = data.load_state()
-        s["token"]["checked"] = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat()
-        data.save_state(s)
-        with self.assertRaisesRegex(instagram.ApiError, "stops working"):
-            self.go()
-
-    def test_check_never_posts(self):
+    def test_check_never_posts_and_finds_a_missing_permission(self):
         app.cmd_check(self.cfg)
+        self.web.read_only = True
+        with self.assertRaisesRegex(instagram.ApiError, "It allows: instagram_basic. Instagram said"):
+            app.cmd_check(self.cfg)
         self.assertEqual({c[0] for c in self.web.calls}, {"GET"})
 
     def test_practice_mode_and_samples_never_post(self):

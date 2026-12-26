@@ -10,8 +10,7 @@ from . import data, instagram, render, schedule
 
 ROOT = data.ROOT
 MAX_TRIES = 3
-CHECK_TOKEN_EVERY = timedelta(days=7)
-WARN_BEFORE = timedelta(days=14)
+KEEP_ACTIVE_EVERY = timedelta(days=7)
 
 
 def git(*args):
@@ -56,23 +55,13 @@ def connect(cfg):
     return instagram.Instagram(token, cfg["api_version"], cfg["handle"])
 
 
-def check_token(ig, state, now):
-    """Once a week. Returns a warning if the token ends soon.
-    The weekly commit also keeps the repo active, so GitHub does not pause the schedule."""
-    last = state["token"].get("checked")
-    if last and now - datetime.fromisoformat(last) < CHECK_TOKEN_EVERY:
-        return None
-    state["token"] = {"checked": now.isoformat()}
-    data.save_state(state)
-    push("Weekly token check")
-    try:
-        end = ig.expires()
-    except (instagram.ApiError, KeyError) as e:
-        print(f"Could not read when the token ends: {e}")
-        return None
-    if end and end - now < WARN_BEFORE:
-        return f"The Instagram token stops working on {end:%d %B %Y}. Generate a new one and update IG_TOKEN."
-    return None
+def keep_active(state, now):
+    """GitHub pauses the schedule of a repo without commits for 60 days, so this makes one a week."""
+    last = state.get("active")
+    if not last or now - datetime.fromisoformat(last) >= KEEP_ACTIVE_EVERY:
+        state["active"] = now.isoformat()
+        data.save_state(state)
+        push("Weekly activity")
 
 
 def mark_posted(state, pid, media_id, link):
@@ -153,7 +142,7 @@ def cmd_run(cfg, force=False):
     if samples or cfg["handle"] == "@yourhandle":
         raise data.SetupError("Replace the sample products and @yourhandle before going live.")
     ig = connect(cfg)
-    warning = check_token(ig, state, now)
+    keep_active(state, now)
     waiting = [k for k, v in state["posts"].items() if v["status"] == "ready"]
     if waiting:
         try:
@@ -168,19 +157,14 @@ def cmd_run(cfg, force=False):
     else:
         left = sum(not schedule.finished(state, p) for p in products)
         print(f"Nothing is due now. {left} products left in the list.")
-    if warning:  # Fails the run, so that GitHub emails the owner.
-        raise instagram.ApiError(warning)
 
 
 def cmd_check(cfg):
     print(f"{len(data.load_products(cfg))} products read, no mistakes found.")
     ig = connect(cfg)
     print(f"Connected to Instagram as @{ig.account()['username']}")
-    try:
-        end = ig.expires()
-        print(f"The token works until {end:%d %B %Y}." if end else "The token does not expire.")
-    except (instagram.ApiError, KeyError) as e:
-        print(f"Could not read when the token ends: {e}")
+    ig.can_publish()
+    print("The token may publish posts.")
 
 
 def cmd_preview(cfg):

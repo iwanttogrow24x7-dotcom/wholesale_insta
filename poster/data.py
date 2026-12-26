@@ -81,7 +81,6 @@ def load_state():
     s = json.loads(f.read_text("utf-8")) if f.exists() else {}
     s.setdefault("posts", {})
     s.setdefault("slots", [])
-    s.setdefault("token", {})
     return s
 
 

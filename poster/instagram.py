@@ -4,7 +4,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
 
 HOST = "https://graph.facebook.com"
 
@@ -55,10 +54,14 @@ class Instagram:
             self._account = match[0]
         return self._account
 
-    def expires(self):
-        """When the token stops working, or None if it never does."""
-        r = self.call("GET", f"{self.base}/debug_token", input_token=self.token)["data"]
-        return datetime.fromtimestamp(r["expires_at"], timezone.utc) if r.get("expires_at") else None
+    def can_publish(self):
+        """Raises an error that lists what the token may do, if publishing is not part of it."""
+        try:
+            self.call("GET", f"{self.base}/{self.account()['id']}/content_publishing_limit")
+        except ApiError as e:
+            rows = self.call("GET", f"{self.base}/me/permissions").get("data", [])
+            given = ", ".join(r["permission"] for r in rows if r.get("status") == "granted") or "nothing"
+            raise ApiError(f"The token cannot publish. It allows: {given}. Instagram said: {e}") from None
 
     def status(self, container):
         r = self.call("GET", f"{self.base}/{container}", fields="status_code,status")
