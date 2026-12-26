@@ -2,12 +2,23 @@
 
 Made automatically from the `products` folder. Nothing is posted before you approve it.
 
-## Needs your help
+## Waiting for your approval
 
 ### A5 Fancy spiral diary with pen & sticky notes
 
-- The background 'pink' in the photo name 'hello kitty - bg pink.png' is not available. Use one of: blue, lilac, yellow, peach, mint.
-- The background 'pink' in the photo name 'mymelody - bg pink.png' is not available. Use one of: blue, lilac, yellow, peach, mint.
+<img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/1.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/2.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/3.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/4.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/5.jpg" width="260">
+
+```
+A5 Fancy spiral diary with pen & sticky notes
+
+Price: ₹151 per piece
+Minimum order: 4 pieces
+Delivery anywhere. Delivery charges extra
+
+DM to order wholesale @shop.voidstar
+
+#stationery #stationerywholesaler #wholesale #bulkorders
+```
 
 ## Posted
 

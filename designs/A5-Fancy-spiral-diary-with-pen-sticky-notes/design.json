@@ -1,7 +1,12 @@
 {
-  "inputs": "4852c1a3e0663f329946446f08bc91398209e0f4773b6366e92c5579e510dfcd",
-  "problems": [
-    "The background 'pink' in the photo name 'hello kitty - bg pink.png' is not available. Use one of: blue, lilac, yellow, peach, mint.",
-    "The background 'pink' in the photo name 'mymelody - bg pink.png' is not available. Use one of: blue, lilac, yellow, peach, mint."
-  ]
+  "inputs": "a51a5a7d35ca8a724a6e36ead148bbb54e084629acfdfbd4a47598d38b63dfe2",
+  "files": [
+    "1.jpg",
+    "2.jpg",
+    "3.jpg",
+    "4.jpg",
+    "5.jpg"
+  ],
+  "caption": "A5 Fancy spiral diary with pen & sticky notes\n\nPrice: ₹151 per piece\nMinimum order: 4 pieces\nDelivery anywhere. Delivery charges extra\n\nDM to order wholesale @shop.voidstar\n\n#stationery #stationerywholesaler #wholesale #bulkorders",
+  "approved": null
 }
