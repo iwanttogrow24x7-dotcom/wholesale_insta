@@ -1,7 +1,8 @@
 """Makes the ads for new or changed product folders and records approvals.
 
 python -m poster.designs                 make what is missing
-python -m poster.designs "Folder name"   approve that product's current design
+python -m poster.designs approve "Folder name" [version]
+python -m poster.designs hold "Folder name" [version]
 """
 import json
 import os
@@ -107,7 +108,8 @@ def make(cfg):
     return stuck
 
 
-def approve(cfg, name):
+def decide(cfg, decision, name, version=""):
+    """Records approve or hold. A version makes sure that the design is the one the owner saw."""
     products = data.load_products(cfg)
     match = [p for p in products if p["id"].lower() == data.code_of(name).lower()]
     if not match:
@@ -115,12 +117,15 @@ def approve(cfg, name):
                               f"The folders are: {', '.join(p['folder'].name for p in products)}.")
     p = match[0]
     design = data.load_design(p["id"])
-    if not design.get("files") or design["inputs"] != p["inputs"]:
+    if not design.get("files") or design["inputs"] != p["inputs"] or not p["inputs"].startswith(version):
         raise data.SetupError(f"{p['folder'].name} has no finished design for its current photos and details. "
                               "Look at the new preview first, then approve it.")
-    design["approved"] = design["approved"] or datetime.now(timezone.utc).isoformat()
+    if decision == "approve":
+        design["approved"] = design["approved"] or datetime.now(timezone.utc).isoformat()
+    else:
+        design["approved"] = None
     data.save_design(p["id"], design)
-    print(f"Approved {p['folder'].name}")
+    print(f"{decision}: {p['folder'].name}")
 
 
 def write_page(cfg):
@@ -148,12 +153,14 @@ def write_page(cfg):
 
 
 def main():
-    name = " ".join(sys.argv[1:]).strip()
+    decision, name, version = (*(a.strip() for a in sys.argv[1:4]), "", "", "")[:3]
     try:
         cfg, error = data.load_config(), None
         if name:
+            if decision not in ("approve", "hold"):
+                raise data.SetupError("Say approve or hold before the product's name.")
             try:
-                approve(cfg, name)
+                decide(cfg, decision, name, version)
             except data.SetupError as e:
                 error = e
         stuck = make(cfg)

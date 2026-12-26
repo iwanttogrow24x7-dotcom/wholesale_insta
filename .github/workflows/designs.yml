@@ -5,9 +5,17 @@ on:
     paths: ["products/**"]
   workflow_dispatch:
     inputs:
-      approve:
-        description: Folder name of the product to approve
+      product:
+        description: Folder name of the product. Leave empty to only make missing designs
         required: false
+      version:
+        description: Optional start of "inputs" in its design.json, to be sure which version is meant
+        required: false
+      decision:
+        description: What to do with the product
+        type: choice
+        default: approve
+        options: [approve, hold]
 
 permissions:
   contents: write
@@ -36,5 +44,7 @@ jobs:
       - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium
       - name: Make designs
         env:
-          APPROVE: ${{ inputs.approve }}
-        run: python -m poster.designs "$APPROVE"
+          PRODUCT: ${{ inputs.product }}
+          VERSION: ${{ inputs.version }}
+          DECISION: ${{ inputs.decision }}
+        run: python -m poster.designs "$DECISION" "$PRODUCT" "$VERSION"

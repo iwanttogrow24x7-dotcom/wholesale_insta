@@ -122,7 +122,7 @@ class Flow(unittest.TestCase):
         with mock.patch.object(designs, "draw", self.fake_draw):
             designs.make(self.cfg)
         for name in approve:
-            designs.approve(self.cfg, name)
+            designs.decide(self.cfg, "approve", name)
         designs.write_page(self.cfg)
 
     def three_products(self):
@@ -194,7 +194,7 @@ class Flow(unittest.TestCase):
         self.design()
         self.assertEqual(self.go()["posts"], {})
         self.assertIn("## Waiting for your approval\n\n### Pen box", (self.root / "designs/README.md").read_text("utf-8"))
-        designs.approve(self.cfg, "pen box")
+        designs.decide(self.cfg, "approve", "pen box")
         app.cmd_run({**self.cfg, "live": False}, True)
         self.assertEqual(self.web.published, [])
         self.assertEqual(self.go()["posts"]["Pen-box"]["status"], "posted")
@@ -205,10 +205,24 @@ class Flow(unittest.TestCase):
         self.product("Pen box", details="Price: 5/piece\nMOQ: 8\nDelivery: Anywhere\n")
         self.assertEqual(self.go()["posts"], {})
         with self.assertRaisesRegex(data.SetupError, "new preview"):
-            designs.approve(self.cfg, "Pen box")
+            designs.decide(self.cfg, "approve", "Pen box")
         self.design()
         self.assertEqual(self.go()["posts"], {})
         self.assertIn("₹5 per piece", data.load_design("Pen-box")["caption"])
+
+    def test_a_decision_only_counts_for_the_version_that_was_seen(self):
+        self.product("Pen box")
+        self.design()
+        seen = data.load_design("Pen-box")["inputs"][:12]
+        self.product("Pen box", details="Price: 5/piece\nMOQ: 8\nDelivery: Anywhere\n")
+        self.design()
+        with self.assertRaisesRegex(data.SetupError, "new preview"):
+            designs.decide(self.cfg, "approve", "Pen box", seen)
+        self.assertIsNone(data.load_design("Pen-box")["approved"])
+        designs.decide(self.cfg, "approve", "Pen box", data.load_design("Pen-box")["inputs"][:12])
+        self.assertEqual(len(data.approved_products(self.cfg)), 1)
+        designs.decide(self.cfg, "hold", "Pen box")
+        self.assertEqual(data.approved_products(self.cfg), [])
 
     def test_problems_are_explained_and_do_not_stop_others(self):
         self.product("Good")
