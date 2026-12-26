@@ -1,13 +1,14 @@
 {
   "posts": {
     "BOTTLE-680ML": {
-      "status": "started",
+      "status": "ready",
       "slot": null,
       "tries": 0,
       "files": [
         "media/BOTTLE-680ML-1.jpg",
         "media/BOTTLE-680ML-2.jpg"
-      ]
+      ],
+      "container": "18041686400683050"
     }
   },
   "slots": [],
