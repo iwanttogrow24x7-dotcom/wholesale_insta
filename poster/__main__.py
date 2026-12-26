@@ -141,8 +141,18 @@ def cmd_run(cfg, force=False):
 def cmd_check(cfg):
     print(f"{len(data.load_products(cfg))} products found, {len(data.approved_products(cfg))} approved.")
     ig = connect(cfg)
-    print(f"Connected to Instagram as @{ig.account()['username']}")
-    ig.can_publish()
+    try:
+        print(f"Connected to Instagram as @{ig.account()['username']}")
+        ig.can_publish()
+    except instagram.ApiError:
+        # Shows whether Meta refuses everything or only the Instagram part. The log is public, so no ids.
+        for what, path in (("system user", "me"), ("app", "app"), ("permissions", "me/permissions")):
+            try:
+                ig.call("GET", f"{ig.base}/{path}")
+                print(f"Meta answers for the {what}.")
+            except instagram.ApiError as e:
+                print(f"Meta refuses the {what}: {e}")
+        raise
     print("The token may publish posts.")
 
 
