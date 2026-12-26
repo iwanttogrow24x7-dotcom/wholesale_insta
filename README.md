@@ -2,7 +2,7 @@
 
 Put a product in a folder. GitHub makes the ads, you approve them, and approved products are posted to Instagram in turn.
 
-1. **Add:** [open the products guide](products/README.md) and upload a folder with photos and `details.txt`, like [this example](products/A5%20Spiral%20Notebook%20Set).
+1. **Add:** [open the products guide](products/README.md) and upload a folder with photos and `details.txt`, like [this example](products/A5%20Fancy%20spiral%20diary%20with%20pen%20%26%20sticky%20notes).
 2. **Look:** a few minutes later the ads and the caption appear in [designs](designs/README.md).
 3. **Approve:** Claude shows you new designs in the project chat and asks. Or open
    [Product designs](https://github.com/iwanttogrow24x7-dotcom/wholesale_insta/actions/workflows/designs.yml), click **Run workflow**, type the folder name and run it.
