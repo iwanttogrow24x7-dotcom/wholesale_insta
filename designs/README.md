@@ -2,24 +2,6 @@
 
 Made automatically from the `products` folder. Nothing is posted before you approve it.
 
-## Approved
-
-### Test item
-
-<img src="Test-item/1.jpg" width="260"> <img src="Test-item/2.jpg" width="260">
-
-```
-Test item
-
-Price: ₹192 per piece
-Minimum order: 8 pieces
-Delivery anywhere
-
-DM to order wholesale @shop.voidstar
-
-#stationery #stationerywholesaler #wholesale #bulkorders
-```
-
 ## Posted
 
 ### BOTTLE-680ML
