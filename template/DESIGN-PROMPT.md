@@ -6,7 +6,7 @@ Approved design: **B, pop** (2026-12-26), 1080 x 1080, with a background colour 
 
 - **Design slides** (the main photo and one per design, colour or print) all use the same full layout: price sticker, MOQ, delivery, size and highlight, footer. No design slide leaves any of them out.
 - **Inside, detail and close-up slides** show only the title, the photo and the brand footer. Never price or MOQ, not even in the footer. In a product folder, the word `inside`, `detail` or `close-up` in the photo's file name marks one. In product.json it is `"detail": true`.
-- **One background for the whole post**, chosen on purpose: the product must stand out from it in every photo, and its colour should also occur in the product. Never a different colour per slide.
+- **One background for the whole post**, chosen on purpose: the product must stand out from it in every photo, and its colour should also occur in the product. The person can override it for one picture by ending the photo's file name with `bg` and a colour, such as `Hello Kitty - bg mint.png` (in product.json: `"theme"` on that slide, or `"main_theme"` for the main picture). Order: file name, then `Background` in details.txt, then the automatic choice.
 
 ## Making an ad
 

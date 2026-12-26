@@ -7,7 +7,8 @@
 //   shows price or MOQ. Optional: "note", "image_box", and "rise": true for a close-up whose
 //   cut-off bottom edge sits on the band.
 // "theme" is a name from THEMES, an object with the same keys, or left out to choose one that
-// suits the photos. All slides of a product share it.
+// suits the photos. All pictures of a product share it, except the main picture when "main_theme"
+// is given and any slide that has its own "theme".
 // --strict stops with an error when a required detail is missing, instead of drawing a
 // [PLACEHOLDER]. Use it for unattended runs. Needs Playwright.
 const fs = require('fs'), path = require('path');
@@ -156,10 +157,16 @@ const placeAuto = () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1080 } });
   fs.mkdirSync(out, { recursive: true });
-  const theme = await pickTheme(page, themeArg || p.theme, [p.main_image, ...(p.slides || []).filter(v => !isDetail(v)).map(v => v.image)]);
-  const pages = [ad(theme, '', p.main_image, true)];
-  for (const v of p.slides || []) {
+  const slides = p.slides || [], own = choice => choice ? pickTheme(page, choice, []) : null;
+  let mainTheme = await own(p.main_theme);
+  // The shared background only has to suit the pictures that use it.
+  const sharing = [...(mainTheme ? [] : [p.main_image]), ...slides.filter(v => !v.theme && !isDetail(v)).map(v => v.image)];
+  const shared = !sharing.length && !themeArg && !p.theme ? mainTheme : await pickTheme(page, themeArg || p.theme, sharing);
+  mainTheme ||= shared;
+  const pages = [ad(mainTheme, '', p.main_image, true)];
+  for (const v of slides) {
     if (!v.image) fail('a slide has no image');
+    const theme = await own(v.theme) || shared;
     pages.push(isDetail(v) ? detail(theme, v) : ad(theme, v.label || v.title, v.image));
   }
   for (const [i, html] of pages.entries()) {
