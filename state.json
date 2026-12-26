@@ -1,5 +1,15 @@
 {
-  "posts": {},
+  "posts": {
+    "BOTTLE-680ML": {
+      "status": "started",
+      "slot": null,
+      "tries": 0,
+      "files": [
+        "media/BOTTLE-680ML-1.jpg",
+        "media/BOTTLE-680ML-2.jpg"
+      ]
+    }
+  },
   "slots": [],
   "active": "2026-12-26T00:46:05.790793+00:00"
 }
