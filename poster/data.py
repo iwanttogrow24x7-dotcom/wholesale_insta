@@ -49,8 +49,8 @@ def load_products(cfg):
             p["format"] = p["format"].lower() or ("carousel" if len(p["photos"]) > 1 else "image")
             if p["format"] == "carousel" and len(p["photos"]) < 2:
                 p["format"] = "image"
-            if p["format"] not in ("image", "carousel", "reel"):
-                problems.append(f"row {n}: format must be image, carousel or reel")
+            if p["format"] not in ("image", "carousel", "reel", "ready"):
+                problems.append(f"row {n}: format must be image, carousel, reel or ready")
             if p["post_at"]:
                 try:
                     p["post_at"] = datetime.strptime(p["post_at"], "%Y-%m-%d %H:%M").replace(

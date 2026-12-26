@@ -12,6 +12,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
+from PIL import Image
+
 from poster import __main__ as app
 from poster import data, instagram, render, schedule
 
@@ -71,7 +73,7 @@ class Flow(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
         self.root = self.tmp / "repo"
-        shutil.copytree(SRC, self.root, ignore=shutil.ignore_patterns(".git", "previews", "__pycache__"))
+        shutil.copytree(SRC, self.root, ignore=shutil.ignore_patterns(".git", "previews", "state.json", "__pycache__"))
         sh = lambda *a: subprocess.run(a, cwd=self.root, check=True, capture_output=True)
         subprocess.run(["git", "init", "-q", "--bare", str(self.tmp / "remote")], check=True)
         sh("git", "init", "-q", "-b", "main")
@@ -151,6 +153,14 @@ class Flow(unittest.TestCase):
         with self.assertRaisesRegex(instagram.ApiError, "It allows: instagram_basic. Instagram said"):
             app.cmd_check(self.cfg)
         self.assertEqual({c[0] for c in self.web.calls}, {"GET"})
+
+    def test_finished_design_goes_out_unchanged(self):
+        Image.new("RGB", (1080, 1350), "red").save(self.root / "photos" / "done.png")
+        p = {**data.load_products(self.cfg)[0], "format": "ready", "photos": ["done.png"]}
+        kind, files = render.render(p, self.cfg, self.tmp / "out")
+        with Image.open(files[0]) as im:
+            self.assertEqual((kind, len(files), im.size), ("image", 1, (1080, 1350)))
+            self.assertTrue(all(hi - lo < 4 for lo, hi in im.getextrema()))
 
     def test_practice_mode_and_samples_never_post(self):
         app.cmd_run({**self.cfg, "live": False}, True)

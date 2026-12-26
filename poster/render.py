@@ -5,6 +5,8 @@ from pathlib import Path
 
 from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageFont, ImageOps
 
+from .data import SetupError
+
 try:
     from pillow_heif import register_heif_opener
     register_heif_opener()  # iPhone photos
@@ -197,6 +199,13 @@ def render(p, cfg, out_dir):
         f = out_dir / f"{p['id']}.mp4"
         reel(p, cfg, photos, f)
         return kind, [f]
+    if kind == "ready":  # Finished designs: nothing is added or cropped.
+        files = [out_dir / f"{p['id']}-{i}.jpg" for i in range(1, len(photos[:10]) + 1)]
+        for photo, f in zip(photos, files):
+            if not 0.8 <= round(photo.width / photo.height, 2) <= 1.91:
+                raise SetupError(f"{p['id']}: a finished design must be between 4:5 and 1.91:1, such as 1080 x 1350")
+            save_jpeg(photo, f)
+        return "carousel" if len(files) > 1 else "image", files
     files = [out_dir / f"{p['id']}-1.jpg"]
     save_jpeg(card(p, cfg, photos[0]), files[0])
     if kind == "carousel":

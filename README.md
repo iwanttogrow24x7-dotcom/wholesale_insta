@@ -35,7 +35,7 @@ Put photos in `photos/` and one row per product in `products.csv`.
 | `id` | Short unique code. Changing it makes the product post again. |
 | `name`, `price`, `unit`, `moq`, `details` | Shown on the post. An empty price shows "Ask for price". |
 | `photos` | File names, separated by `;` |
-| `format` | `image`, `carousel` or `reel` |
+| `format` | `image`, `carousel`, `reel`, or `ready` for finished designs that go out unchanged |
 | `post_at` | Optional exact time, such as `2027-01-31 18:30`. Empty means the next free time in `config.json`. |
 
 Each product is posted once, from top to bottom. Brand name, colours, posting times, time zone and
