@@ -11,8 +11,15 @@ PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif")
 MAX_PHOTOS = 10  # Instagram's limit for one post
 NAMES = {"minimum order": "moq", "post on": "post at", "colour": "background", "background colour": "background"}
 
-THEMES = ("blue", "lilac", "yellow", "peach", "mint")  # the backgrounds in template/make_pop_ad.js
-BG = re.compile(r"[\s_-]*(?<![^\W\d_])bg[\s_-]*([^\W\d_]*)", re.I)
+THEMES = ("blue", "lilac", "yellow", "peach", "mint", "pink")  # tuned by hand in template/make_pop_ad.js
+SAME = {"purple": "lilac", "light purple": "lilac", "light blue": "blue", "light yellow": "yellow", "light pink": "pink"}
+# Everyday names that the web's own list of colours does not have.
+COLOURS = {"apricot": "#fbceb1", "baby pink": "#f4c2c2", "brown": "#8b5a2b", "burgundy": "#800020", "champagne": "#f7e7ce", "charcoal": "#555555",
+           "coffee": "#6f4e37", "copper": "#b87333", "cream": "#fff1c9", "golden": "#ffd700", "gray": "#808080",
+           "lemon": "#fff44f", "mauve": "#c79bd2", "mustard": "#e1ad01", "nude": "#e3bc9a", "off white": "#f5f1e6",
+           "rose": "#ff66a3", "sea blue": "#2e8bc0", "sky": "#87ceeb", "wine": "#722f37"}
+SHADE = re.compile(r"^(very|light|pale|pastel|soft|baby|bright|hot|deep|dark|medium) ")
+BG = re.compile(r"[\s_-]*(?<![^\W\d_])bg[\s_-]*((?:[^\W\d_]+(?:[\s_-]+[^\W\d_]+)*)?)", re.I)
 
 
 class SetupError(Exception):
@@ -59,11 +66,30 @@ def split_name(photo):
     m = BG.search(photo.stem)
     if not m:
         return photo.stem, None
-    return (photo.stem[:m.start()] + photo.stem[m.end():]).strip(), m[1].lower()
+    return (photo.stem[:m.start()] + photo.stem[m.end():]).strip(), re.sub(r"[\s_-]+", " ", m[1]).strip().lower()
 
 
 def theme_of(colour):
-    return "lilac" if colour == "purple" else colour
+    """A tuned background, the colour as #rrggbb, or None if the word is not a colour."""
+    from PIL.ImageColor import colormap
+    colour = " ".join(colour.lower().replace("-", " ").replace("_", " ").split())
+    if colour in ("", "auto", *THEMES):
+        return colour
+    if colour in SAME:
+        return SAME[colour]
+    web = colormap.get(colour.replace(" ", ""))
+    if colour in COLOURS or web:
+        return COLOURS.get(colour) or (web if isinstance(web, str) else "#%02x%02x%02x" % web[:3])
+    # Every background is made light, so "dark green" and "green" are the same.
+    plain = SHADE.sub("", colour)
+    return theme_of(plain) if plain != colour else None
+
+
+def not_a_colour(colour):
+    from difflib import get_close_matches
+    from PIL.ImageColor import colormap
+    close = get_close_matches(colour, [*THEMES, *SAME, *COLOURS, *colormap], 1, 0.7)
+    return f"{colour!r} is not a colour I know. " + (f"Did you mean {close[0]}?" if close else "Use a plain name, such as pink or green.")
 
 
 def natural(name):
@@ -84,7 +110,7 @@ def load_product(folder, cfg):
          "price": number.group() if number else "", "unit": f"per {unit}" if unit else "", "moq": moq,
          "delivery": d.get("delivery", ""), "delivery_note": d.get("delivery note", ""),
          "size": d.get("size", ""), "highlight": d.get("highlight", ""),
-         "theme": theme_of(d.get("background", "").lower()), "post_at": None}
+         "theme": theme_of(d.get("background", "")), "post_at": None}
     if not problem:
         missing = [label for key, label in (("price", "Price"), ("unit", "the unit after the price, such as 192/piece"),
                                             ("moq", "MOQ"), ("delivery", "Delivery")) if not p[key]]
@@ -99,9 +125,8 @@ def load_product(folder, cfg):
     p["photos"] = sorted((f for f in folder.iterdir()
                           if f.suffix.lower() in PHOTO_TYPES and not f.name.startswith(".")),
                          key=lambda f: (not f.stem.lower().startswith("main"), natural(split_name(f)[0]), f.name))
-    choices = "Use one of: " + ", ".join(THEMES) + "."
-    if p["theme"] not in ("", "auto", *THEMES):
-        problems.append(f"Background {p['theme']!r} in details.txt is not available. {choices}")
+    if p["theme"] is None:
+        problems.append(f"Background in details.txt: {not_a_colour(d['background'].lower())}")
     p["themes"] = {}
     for f in p["photos"]:
         colour = split_name(f)[1]
@@ -109,9 +134,9 @@ def load_product(folder, cfg):
             continue
         p["themes"][f.name] = theme_of(colour)
         if not colour:
-            problems.append(f"The photo name {f.name!r} has no colour after bg. {choices}")
-        elif p["themes"][f.name] not in THEMES:
-            problems.append(f"The background {colour!r} in the photo name {f.name!r} is not available. {choices}")
+            problems.append(f"The photo name {f.name!r} has no colour after bg. Add one, such as bg pink.")
+        elif not p["themes"][f.name]:
+            problems.append(f"Photo name {f.name!r}: {not_a_colour(colour)}")
     if not p["photos"]:
         problems.append("The folder has no photos.")
     if len(p["photos"]) > MAX_PHOTOS:
@@ -143,7 +168,9 @@ def load_products(cfg):
 
 
 def caption(p, cfg):
-    lines = [" ".join(x for x in (p["name"], p["size"]) if x), "",
+    # A size that is already in the name is not repeated.
+    has_size = re.search(rf"(?<!\w){re.escape(p['size'])}(?!\w)", p["name"], re.I)
+    lines = [p["name"] if has_size else f"{p['name']} {p['size']}".strip(), "",
              f"Price: {cfg['currency']}{p['price']} {p['unit']}", f"Minimum order: {p['moq']}"]
     if p["highlight"]:
         lines.append(p["highlight"])

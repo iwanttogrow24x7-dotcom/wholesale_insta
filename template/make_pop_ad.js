@@ -6,7 +6,7 @@
 //   { "image": "open.png", "label": "What's inside", "detail": true }  an inside or detail view. It never
 //   shows price or MOQ. Optional: "note", "image_box", and "rise": true for a close-up whose
 //   cut-off bottom edge sits on the band.
-// "theme" is a name from THEMES, an object with the same keys, or left out to choose one that
+// "theme" is a name from THEMES, any colour as "#rrggbb" (it is turned into a light shade), an object with the same keys, or left out to choose one that
 // suits the photos. All pictures of a product share it, except the main picture when "main_theme"
 // is given and any slide that has its own "theme".
 // --strict stops with an error when a required detail is missing, instead of drawing a
@@ -39,6 +39,7 @@ const THEMES = {
   lilac: { glow: '#ffffff', mid: '#dccdff', edge: '#bfa6fa', strip: '#5a37b8', ink: '#33197d', sticker: '#ffd52e', stickerText: '#33197d' },
   blue: { glow: '#e9f7ff', mid: '#a9dcfb', edge: '#7cc4f2', strip: '#1f5fae', ink: '#123c78', sticker: '#ffd52e', stickerText: '#123c78' },
   peach: { glow: '#fff3ea', mid: '#ffd3b8', edge: '#ffbb96', strip: '#8c2f63', ink: '#5a1a40', sticker: '#d92b50', stickerText: '#fff' },
+  pink: { glow: '#ffa9cb', mid: '#ff8dba', edge: '#f974a8', strip: '#a3195b', ink: '#6b0f3c', sticker: '#ffd52e', stickerText: '#6b0f3c' },
   mint: { glow: '#effcf4', mid: '#b9ebcd', edge: '#92dab0', strip: '#17694a', ink: '#0e4732', sticker: '#ffd52e', stickerText: '#0e4732' },
 };
 // Chooses one background for the whole post: the product has to stand out from it in every
@@ -80,10 +81,32 @@ const matchPhotos = async (page, files) => {
   console.log(`${code}: background ${best}`);
   return THEMES[best];
 };
+// Builds a background from any colour: a light shade of it, with a dark strip and text of the same hue.
+const fromColour = hex => {
+  const [r, g, b] = [1, 3, 5].map(n => parseInt(hex.slice(n, n + 2), 16) / 255).map(v => v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92);
+  // OKLCH keeps the same lightness readable for every hue.
+  const l = Math.cbrt(0.41222 * r + 0.53633 * g + 0.05145 * b), m = Math.cbrt(0.21190 * r + 0.68070 * g + 0.10740 * b), s = Math.cbrt(0.08830 * r + 0.28172 * g + 0.62998 * b);
+  const A = 1.978 * l - 2.4286 * m + 0.4506 * s, B = 0.0259 * l + 0.7828 * m - 0.8087 * s;
+  const own = 0.2105 * l + 0.7936 * m - 0.0041 * s, grey = Math.hypot(A, B) < 0.008;
+  const strength = grey ? 0 : Math.min(1, Math.hypot(A, B) / 0.12), degrees = (Math.atan2(B, A) * 180 / Math.PI + 360) % 360;
+  const shade = (L, chroma, hue = Math.atan2(B, A)) => {
+    for (let C = chroma * strength; ; C -= 0.004) {
+      const a = Math.max(C, 0) * Math.cos(hue), b = Math.max(C, 0) * Math.sin(hue);
+      const [x, y, z] = [L + 0.3963 * a + 0.2158 * b, L - 0.1056 * a - 0.0639 * b, L - 0.0895 * a - 1.2915 * b].map(v => v ** 3);
+      const rgb = [4.0767 * x - 3.3077 * y + 0.2310 * z, -1.2685 * x + 2.6098 * y - 0.3413 * z, -0.0042 * x - 0.7034 * y + 1.7076 * z];
+      if (C > 0 && rgb.some(v => v < 0 || v > 1)) continue;
+      return '#' + rgb.map(v => Math.min(1, Math.max(0, v))).map(v => Math.round(255 * (v > 0.0031308 ? 1.055 * v ** (1 / 2.4) - 0.055 : 12.92 * v)).toString(16).padStart(2, '0')).join('');
+    }
+  };
+  // Yellows are only clean when they are bright, and their dark shades are brown.
+  const edge = Math.min(0.93, Math.max(0.82, own)), warm = strength > 0.3 && degrees > 40 && degrees < 115;
+  const dark = warm ? 0.85 : undefined, ink = shade(0.3, 0.1, dark);
+  return { glow: shade(0.98, 0.03), mid: shade(edge + (0.98 - edge) * 0.4, 0.08), edge: shade(edge, 0.125), strip: shade(0.42, 0.13, dark), ink, sticker: warm ? '#d92b50' : '#ffd52e', stickerText: warm ? '#fff' : ink };
+};
 const pickTheme = async (page, choice, files) => {
   if (!choice || choice === 'auto') return matchPhotos(page, files);
-  const theme = typeof choice === 'object' ? choice : THEMES[choice];
-  if (!theme) fail(`"theme" must be one of: ${Object.keys(THEMES).join(', ')}`);
+  const theme = typeof choice === 'object' ? choice : /^#[0-9a-f]{6}$/i.test(choice) ? fromColour(choice) : THEMES[choice];
+  if (!theme) fail(`"theme" must be a colour as #rrggbb or one of: ${Object.keys(THEMES).join(', ')}`);
   return theme;
 };
 

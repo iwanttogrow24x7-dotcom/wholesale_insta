@@ -29,7 +29,8 @@ products/
    For two photos of one design, use `Blue.jpg` and `Blue 2.jpg`. Use at most 10 photos: JPG, PNG, WEBP or HEIC.
 
    **To choose the background of one picture**, end its name with `bg` and a colour: `Hello Kitty - bg mint.png` or
-   `main - bg yellow.png`. The colours are blue, lilac, yellow, peach and mint. This part is not shown in the title.
+   `main - bg yellow.png`. Any colour name works, such as `bg pink`, `bg green` or
+   `bg sky blue`, and becomes a light shade of that colour. This part is not shown in the title.
 
    Show the whole product, with nothing cut off, on a plain background. The background is removed for you.
 3. Download [details.txt](_COPY%20ME/details.txt), put it in the folder and fill it in:
@@ -48,8 +49,8 @@ products/
 4. [Open the upload page](https://github.com/iwanttogrow24x7-dotcom/wholesale_insta/upload/claude/project-thread-rv5qoj/products), drag the whole folder in and click **Commit changes**.
 5. After a few minutes, look at the result in [designs](../designs/README.md). Nothing is posted before you approve it.
 
-`Size`, `Highlight` and `Background` are optional. `Highlight` is one short selling point. `Background` is blue, lilac, yellow, peach
-or mint, for every picture that has no `bg` colour in its name. Left out, one that suits those photos is chosen for you. `Post at` sets an exact
+`Size`, `Highlight` and `Background` are optional. `Highlight` is one short selling point. `Background` is any colour name,
+for every picture that has no `bg` colour in its name. Left out, one that suits those photos is chosen for you. `Post at` sets an exact
 time, such as `2027-01-31 18:30`.
 
 To hold a product back, start its folder name with `_`. Renaming the folder of a posted product posts it again.

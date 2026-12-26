@@ -27,12 +27,12 @@ DETAIL = re.compile(r"\b(inside|details?|close[\s-]?up)\b", re.I)
 
 
 def label(photo):
-    """'Sky blue 2.jpg' gives 'Sky blue'. Names given by a camera give nothing."""
+    """'Sky blue 2.jpg' gives 'Sky blue' and 'sky blue.jpg' gives 'Sky Blue'. Names given by a camera give nothing."""
     name = data.split_name(photo)[0]
     text = re.sub(r"[\s_-]*\(?\d*\)?$", "", name.replace("_", " ")).strip()
     if CAMERA_NAME.fullmatch(name) or not text:
         return ""
-    return text[0].upper() + text[1:]
+    return " ".join(w[0].upper() + w[1:] for w in text.split()) if text.islower() else text[0].upper() + text[1:]
 
 
 def is_detail(photo):
