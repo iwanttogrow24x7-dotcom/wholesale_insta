@@ -27,15 +27,16 @@ DETAIL = re.compile(r"\b(inside|details?|close[\s-]?up)\b", re.I)
 
 def label(photo):
     """'Sky blue 2.jpg' gives 'Sky blue'. Names given by a camera give nothing."""
-    text = re.sub(r"[\s_-]*\(?\d*\)?$", "", photo.stem.replace("_", " ")).strip()
-    if CAMERA_NAME.fullmatch(photo.stem) or not text:
+    name = data.split_name(photo)[0]
+    text = re.sub(r"[\s_-]*\(?\d*\)?$", "", name.replace("_", " ")).strip()
+    if CAMERA_NAME.fullmatch(name) or not text:
         return ""
     return text[0].upper() + text[1:]
 
 
 def is_detail(photo):
     """Photos of the inside or of a detail get a plain slide without price and MOQ."""
-    return bool(DETAIL.search(photo.stem.replace("_", " ")))
+    return bool(DETAIL.search(data.split_name(photo)[0].replace("_", " ")))
 
 
 def draw(p, cfg, out):
@@ -58,6 +59,11 @@ def draw(p, cfg, out):
             spec["slides"] = [{**s, "image": names.get(s["image"], s["image"])} for s in spec["slides"]]
         if p["theme"]:
             spec["theme"] = p["theme"]
+        # A background in a photo's name counts for that picture only.
+        own = {names[f]: theme for f, theme in p["themes"].items()}
+        if spec["main_image"] in own:
+            spec["main_theme"] = own[spec["main_image"]]
+        spec["slides"] = [{**s, "theme": own[s["image"]]} if s["image"] in own else s for s in spec["slides"]]
         (work / "product.json").write_text(json.dumps(spec), "utf-8")
         r = subprocess.run(["node", str(ROOT / "template" / "make_pop_ad.js"), str(work), tmp, "--strict"],
                            capture_output=True, text=True)

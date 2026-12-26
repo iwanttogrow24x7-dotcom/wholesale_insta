@@ -231,6 +231,31 @@ class Flow(unittest.TestCase):
                 self.assertEqual((im.format, im.size), ("JPEG", (1080, 1080)))
         self.assertEqual(len(data.load_design("Pen-box")["files"]), 3)
 
+    def test_unknown_backgrounds_are_explained(self):
+        self.product("Pen box", ["main.png", "Red - bg gold.png"])
+        self.product("Good", ["main - bg purple.png"])
+        self.product("Text", details="Price: 1/piece\nMOQ: 8\nDelivery: Anywhere\nBackground: gold\n")
+        self.design("Good")
+        page = (self.root / "designs/README.md").read_text("utf-8")
+        self.assertIn("'gold' in the photo name 'Red - bg gold.png' is not available. Use one of: blue", page)
+        self.assertIn("Background 'gold' in details.txt is not available", page)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node and playwright")
+    def test_each_picture_gets_its_background(self):
+        def colours(name, photos, extra=""):
+            self.product(name, photos, "Price: 1/piece\nMOQ: 8\nDelivery: Anywhere\n" + extra)
+            self.assertEqual(designs.make(self.cfg), [])
+            out = []
+            for f in data.load_design(name)["files"]:
+                with Image.open(self.root / "designs" / name / f) as im:
+                    r, g, b = im.getpixel((5, 5))
+                    out.append("yellow" if b < 90 else "mint" if g > r and g > b else "lilac" if b > r > g else "other")
+            return out
+        photos = ["main - bg yellow.png", "Red - bg mint.png", "What's inside.png"]
+        self.assertEqual(colours("A", photos, "Background: lilac\n"), ["yellow", "mint", "lilac"])
+        self.assertEqual(colours("B", photos), ["yellow", "mint", "yellow"])
+        self.assertEqual(colours("C", ["main.png", "Red.png"], "Background: mint\n"), ["mint", "mint"])
+
 
 class Labels(unittest.TestCase):
     def test_camera_names_give_no_label(self):
@@ -246,6 +271,15 @@ class Labels(unittest.TestCase):
             self.assertTrue(designs.is_detail(Path(name)), name)
         for name in ("main.png", "Hello Kitty.png", "Insider blue.jpg", "Blue 2.jpg"):
             self.assertFalse(designs.is_detail(Path(name)), name)
+
+    def test_background_in_the_photo_name(self):
+        for name, want in (("Hello Kitty - bg mint.png", ("Hello Kitty", "mint")), ("main - bg yellow.png", ("main", "yellow")),
+                           ("blue_2_BG_Peach.jpg", ("blue_2", "peach")), ("Blue - bg mint 2.jpg", ("Blue 2", "mint")),
+                           ("Blue.jpg", ("Blue", None)), ("Kitty - bg.png", ("Kitty", ""))):
+            self.assertEqual(data.split_name(Path(name)), want, name)
+        self.assertEqual(designs.label(Path("Hello Kitty - bg mint.png")), "Hello Kitty")
+        self.assertEqual(designs.label(Path("IMG_2041 - bg mint.png")), "")
+        self.assertTrue(designs.is_detail(Path("What's inside - bg blue.png")))
 
 
 class Times(unittest.TestCase):

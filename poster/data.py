@@ -11,6 +11,9 @@ PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif")
 MAX_PHOTOS = 10  # Instagram's limit for one post
 NAMES = {"minimum order": "moq", "post on": "post at", "colour": "background", "background colour": "background"}
 
+THEMES = ("blue", "lilac", "yellow", "peach", "mint")  # the backgrounds in template/make_pop_ad.js
+BG = re.compile(r"[\s_-]*(?<![^\W\d_])bg[\s_-]*([^\W\d_]*)", re.I)
+
 
 class SetupError(Exception):
     """A mistake in the files that the owner can fix."""
@@ -51,6 +54,18 @@ def read_details(folder):
     return out, None
 
 
+def split_name(photo):
+    """'Hello Kitty - bg mint.png' gives ('Hello Kitty', 'mint'). Without bg the second part is None."""
+    m = BG.search(photo.stem)
+    if not m:
+        return photo.stem, None
+    return (photo.stem[:m.start()] + photo.stem[m.end():]).strip(), m[1].lower()
+
+
+def theme_of(colour):
+    return "lilac" if colour == "purple" else colour
+
+
 def natural(name):
     return [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", name.lower())]
 
@@ -69,7 +84,7 @@ def load_product(folder, cfg):
          "price": number.group() if number else "", "unit": f"per {unit}" if unit else "", "moq": moq,
          "delivery": d.get("delivery", ""), "delivery_note": d.get("delivery note", ""),
          "size": d.get("size", ""), "highlight": d.get("highlight", ""),
-         "theme": d.get("background", "").lower(), "post_at": None}
+         "theme": theme_of(d.get("background", "").lower()), "post_at": None}
     if not problem:
         missing = [label for key, label in (("price", "Price"), ("unit", "the unit after the price, such as 192/piece"),
                                             ("moq", "MOQ"), ("delivery", "Delivery")) if not p[key]]
@@ -83,7 +98,20 @@ def load_product(folder, cfg):
     # The photo called "main" leads the post. The others follow by name.
     p["photos"] = sorted((f for f in folder.iterdir()
                           if f.suffix.lower() in PHOTO_TYPES and not f.name.startswith(".")),
-                         key=lambda f: (not f.stem.lower().startswith("main"), natural(f.name)))
+                         key=lambda f: (not f.stem.lower().startswith("main"), natural(split_name(f)[0]), f.name))
+    choices = "Use one of: " + ", ".join(THEMES) + "."
+    if p["theme"] not in ("", "auto", *THEMES):
+        problems.append(f"Background {p['theme']!r} in details.txt is not available. {choices}")
+    p["themes"] = {}
+    for f in p["photos"]:
+        colour = split_name(f)[1]
+        if colour is None:
+            continue
+        p["themes"][f.name] = theme_of(colour)
+        if not colour:
+            problems.append(f"The photo name {f.name!r} has no colour after bg. {choices}")
+        elif p["themes"][f.name] not in THEMES:
+            problems.append(f"The background {colour!r} in the photo name {f.name!r} is not available. {choices}")
     if not p["photos"]:
         problems.append("The folder has no photos.")
     if len(p["photos"]) > MAX_PHOTOS:
