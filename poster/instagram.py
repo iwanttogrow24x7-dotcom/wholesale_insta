@@ -90,6 +90,13 @@ class Instagram:
         self.wait_ready(box)
         return box
 
+    def create_reel(self, video, caption, cover=""):
+        media = f"{self.base}/{self.account()['id']}/media"
+        extra = {"cover_url": cover} if cover else {}
+        box = self.call("POST", media, media_type="REELS", video_url=video, caption=caption, share_to_feed="true", **extra)["id"]
+        self.wait_ready(box)
+        return box
+
     def publish(self, container):
         return self.call("POST", f"{self.base}/{self.account()['id']}/media_publish", creation_id=container)["id"]
 

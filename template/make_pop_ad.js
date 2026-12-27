@@ -9,6 +9,7 @@
 // "theme" is a name from THEMES, any colour as "#rrggbb" (it is turned into a light shade), an object with the same keys, or left out to choose one that
 // suits the photos. All pictures of a product share it, except the main picture when "main_theme"
 // is given and any slide that has its own "theme".
+// The backgrounds that were used are saved as <CODE>-themes.json, so that make_reel.js can match them.
 // --strict stops with an error when a required detail is missing, instead of drawing a
 // [PLACEHOLDER]. Use it for unattended runs. Needs Playwright.
 const fs = require('fs'), path = require('path');
@@ -186,10 +187,11 @@ const placeAuto = () => {
   const sharing = [...(mainTheme ? [] : [p.main_image]), ...slides.filter(v => !v.theme && !isDetail(v)).map(v => v.image)];
   const shared = !sharing.length && !themeArg && !p.theme ? mainTheme : await pickTheme(page, themeArg || p.theme, sharing);
   mainTheme ||= shared;
-  const pages = [ad(mainTheme, '', p.main_image, true)];
+  const pages = [ad(mainTheme, '', p.main_image, true)], used = [mainTheme];
   for (const v of slides) {
     if (!v.image) fail('a slide has no image');
     const theme = await own(v.theme) || shared;
+    used.push(theme);
     pages.push(isDetail(v) ? detail(theme, v) : ad(theme, v.label || v.title, v.image));
   }
   for (const [i, html] of pages.entries()) {
@@ -208,5 +210,6 @@ const placeAuto = () => {
     await page.screenshot({ path: file + '.jpg', type: 'jpeg', quality: 95 });
     console.log('Saved', file + '.png', 'and .jpg');
   }
+  fs.writeFileSync(path.join(out, `${code}-themes.json`), JSON.stringify(used));
   await browser.close();
 })().catch(error => fail(error.message));

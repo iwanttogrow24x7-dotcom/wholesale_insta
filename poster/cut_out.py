@@ -17,6 +17,13 @@ def ask(model, photo):
     return np.asarray(remove(photo, session=SESSIONS[model], only_mask=True).convert("L"))
 
 
+def free_memory():
+    """The models take several GB, which the browser and ffmpeg need for the video."""
+    import gc
+    SESSIONS.clear()
+    gc.collect()
+
+
 def find_product(photo):
     """Returns the transparency for an RGB picture, as an array from 0 to 255."""
     import numpy as np

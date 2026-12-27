@@ -5,8 +5,8 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-from . import data, instagram, schedule
-from .repo import push
+from . import data, instagram, plugins, schedule, share
+from .repo import git, push
 
 ROOT = data.ROOT
 MAX_TRIES = 3
@@ -81,7 +81,7 @@ def failed_try(state, pid, error):
     post["tries"] = post.get("tries", 0) + 1
     post["error"] = str(error)
     if post["tries"] >= MAX_TRIES:
-        post["status"] = "failed"
+        post.update(status="failed", at=datetime.now(timezone.utc).isoformat())
     save(state, f"Could not post {pid}")
     raise error
 
@@ -112,16 +112,16 @@ def post(ig, state, p, slot):
         failed_try(state, p["id"], e)
 
 
-def cmd_run(cfg, force=False):
-    now = datetime.now(timezone.utc)
-    products, state = data.approved_products(cfg), data.load_state()
-    job = schedule.next_job(cfg, products, state, now, force)
-    if not cfg["live"]:
-        print("Practice mode: nothing was posted. Set \"live\": true in config.json to start.")
-        print(f"Would post now: {job[0]['id']} {job[0]['name']}" if job else "Nothing is due now.")
+def lead(cfg, state, products, job):
+    """The scheduled post on Instagram. With Instagram switched off, the product is only released to the other apps."""
+    if not plugins.instagram_on(cfg):
+        if job:
+            if job[1]:
+                state["slots"].append(job[1])
+            state["posts"][job[0]["id"]] = {"status": "released", "at": datetime.now(timezone.utc).isoformat()}
+            save(state, f"Released {job[0]['id']}")
         return
     ig = connect(cfg)
-    keep_active(state, now)
     waiting = [k for k, v in state["posts"].items() if v["status"] == "ready"]
     if waiting:
         try:
@@ -138,11 +138,43 @@ def cmd_run(cfg, force=False):
         print(f"Nothing is due now. {left} approved products left.")
 
 
-def cmd_check(cfg):
-    print(f"{len(data.load_products(cfg))} products found, {len(data.approved_products(cfg))} approved.")
+def make_item(p):
+    """What every app plug-in receives. urls() gives the public addresses of files, one list per free host."""
+    folder, design = ROOT / "designs" / p["id"], p["design"]
+    path = lambda name: folder / name if name else None
+    sha = git("rev-parse", "HEAD")
+    def urls(files):
+        out = media_urls(files, sha)
+        wait_public(out[0])
+        return out
+    return {"id": p["id"], "name": p["name"], "caption": design["caption"], "price": p["price"], "unit": p["unit"], "moq": p["moq"],
+            "pictures": [folder / f for f in design["files"]], "poster": path(design.get("poster")),
+            "video": path(design.get("video")), "urls": urls}
+
+
+def cmd_run(cfg, force=False):
+    now = datetime.now(timezone.utc)
+    products, state = data.approved_products(cfg), data.load_state()
+    job = schedule.next_job(cfg, products, state, now, force)
+    if not cfg["live"]:
+        print("Practice mode: nothing was posted. Set \"live\": true in config.json to start.")
+        print(f"Would post now: {job[0]['id']} {job[0]['name']}" if job else "Nothing is due now.")
+        return
+    problems = []
+    try:
+        keep_active(state, now)
+        lead(cfg, state, products, job)
+    except instagram.ApiError as e:
+        problems.append(f"instagram: {e}")
+    problems += share.follow(cfg, state, products, save, make_item)
+    if problems:
+        raise instagram.ApiError(" | ".join(problems))
+
+
+def check_instagram(cfg):
     ig = connect(cfg)
     try:
-        print(f"Connected to Instagram as @{ig.account()['username']}")
+        name = ig.account()["username"]
         ig.can_publish()
     except instagram.ApiError:
         # Shows whether Meta refuses everything or only the Instagram part. The log is public, so no ids.
@@ -153,7 +185,26 @@ def cmd_check(cfg):
             except instagram.ApiError as e:
                 print(f"Meta refuses the {what}: {e}")
         raise
-    print("The token may publish posts.")
+    return f"@{name}"
+
+
+def cmd_check(cfg):
+    print(f"{len(data.load_products(cfg))} products found, {len(data.approved_products(cfg))} approved.")
+    checks = {"instagram": lambda: check_instagram(cfg)} if plugins.instagram_on(cfg) else {}
+    def ask(name, app):
+        plugin = plugins.load("apps", name)
+        return plugin.check(cfg, app, plugins.secrets(plugin))
+    checks |= {name: lambda n=name, a=app: ask(n, a) for name, app in plugins.apps_on(cfg).items()}
+    problems = []
+    for name, test in checks.items():
+        try:
+            print(f"{name}: ready, {test()}")
+        except (instagram.ApiError, data.SetupError) as e:
+            problems.append(f"{name}: {e}")
+            print(f"{name}: NOT ready. {e}")
+    print("Switched off: " + (", ".join(n for n, a in cfg["apps"].items() if not a.get("on")) or "nothing"))
+    if problems:
+        raise instagram.ApiError(" | ".join(problems))
 
 
 def main():

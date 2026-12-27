@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif")
+VIDEO_TYPES = (".mp4", ".mov")
 MAX_PHOTOS = 10  # Instagram's limit for one post
 NAMES = {"minimum order": "moq", "post on": "post at", "colour": "background", "background colour": "background"}
 
@@ -34,6 +35,8 @@ def load_config():
     for t in cfg["post_times"]:
         if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t):
             raise SetupError(f"config.json: post time {t!r} must look like 09:30")
+    cfg.setdefault("makers", {})
+    cfg.setdefault("apps", {})
     return cfg
 
 
@@ -125,6 +128,11 @@ def load_product(folder, cfg):
     p["photos"] = sorted((f for f in folder.iterdir()
                           if f.suffix.lower() in PHOTO_TYPES and not f.name.startswith(".")),
                          key=lambda f: (not f.stem.lower().startswith("main"), natural(split_name(f)[0]), f.name))
+    # A video in the folder is used instead of the automatic one.
+    films = [f for f in folder.iterdir() if f.suffix.lower() in VIDEO_TYPES and not f.name.startswith(".")]
+    p["own_video"] = films[0] if films else None
+    if len(films) > 1:
+        problems.append("The folder has more than one video. Keep one.")
     if p["theme"] is None:
         problems.append(f"Background in details.txt: {not_a_colour(d['background'].lower())}")
     p["themes"] = {}
@@ -167,11 +175,16 @@ def load_products(cfg):
     return out
 
 
-def caption(p, cfg):
+def size_in_name(p):
+    return bool(re.search(rf"(?<!\w){re.escape(p['size'])}(?!\w)", p["name"], re.I))
+
+
+def caption(p, cfg, intro=""):
     # A size that is already in the name is not repeated.
-    has_size = re.search(rf"(?<!\w){re.escape(p['size'])}(?!\w)", p["name"], re.I)
-    lines = [p["name"] if has_size else f"{p['name']} {p['size']}".strip(), "",
+    lines = [p["name"] if size_in_name(p) else f"{p['name']} {p['size']}".strip(), "",
              f"Price: {cfg['currency']}{p['price']} {p['unit']}", f"Minimum order: {p['moq']}"]
+    if intro:
+        lines[1:1] = ["", intro]
     if p["highlight"]:
         lines.append(p["highlight"])
     lines.append(". ".join(x.rstrip(".") for x in (p["delivery"], p["delivery_note"]) if x))
@@ -206,6 +219,7 @@ def load_state():
     s = json.loads(f.read_text("utf-8")) if f.exists() else {}
     s.setdefault("posts", {})
     s.setdefault("slots", [])
+    s.setdefault("apps", {})
     return s
 
 

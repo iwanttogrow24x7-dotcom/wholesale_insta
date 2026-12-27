@@ -15,7 +15,7 @@ on:
         description: What to do with the product
         type: choice
         default: approve
-        options: [approve, hold]
+        options: [approve, hold, remake]
 
 permissions:
   contents: write
@@ -42,8 +42,13 @@ jobs:
           path: ~/.rembg
           key: rembg-birefnet-general-lite-u2net
       - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
       - name: Make designs
         env:
+          # Only needed by the makers that are named in config.json. An empty one is fine.
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          CLOUDFLARE_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT }}
+          CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_TOKEN }}
           PRODUCT: ${{ inputs.product }}
           VERSION: ${{ inputs.version }}
           DECISION: ${{ inputs.decision }}
