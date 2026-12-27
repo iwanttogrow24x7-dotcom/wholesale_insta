@@ -20,7 +20,7 @@ DM to order wholesale @shop.voidstar
 #stationery #stationerywholesaler #wholesale #bulkorders
 ```
 
-## Approved
+## Posted
 
 ### A5 Fancy fur unicorn diary
 
@@ -38,7 +38,7 @@ DM to order wholesale @shop.voidstar
 #stationery #stationerywholesaler #wholesale #bulkorders
 ```
 
-## Posted
+[See it on Instagram](https://www.instagram.com/p/DhawlaMjstl/)
 
 ### BOTTLE-680ML
 
