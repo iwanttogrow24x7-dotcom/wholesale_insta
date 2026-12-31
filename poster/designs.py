@@ -22,9 +22,6 @@ from .instagram import ApiError
 from .repo import push
 
 ROOT = data.ROOT
-CAMERA_NAME = re.compile(r"(img|dsc|dcim|pxl|photo|image|picture|screenshot|whatsapp|main|untitled)?[\W\d_]*$|"
-                         r"(img|dsc|pxl|screenshot|whatsapp|chatgpt|gemini)[\W_].*", re.I)
-
 DETAIL = re.compile(r"\b(inside|details?|close[\s-]?up)\b", re.I)
 
 
@@ -32,7 +29,7 @@ def label(photo):
     """'Sky blue 2.jpg' gives 'Sky blue' and 'sky blue.jpg' gives 'Sky Blue'. Names given by a camera give nothing."""
     name = data.split_name(photo)[0]
     text = re.sub(r"[\s_-]*\(?\d*\)?$", "", name.replace("_", " ")).strip()
-    if CAMERA_NAME.fullmatch(name) or not text:
+    if data.CAMERA_NAME.fullmatch(name) or not text:
         return ""
     return " ".join(w[0].upper() + w[1:] for w in text.split()) if text.islower() else text[0].upper() + text[1:]
 
@@ -170,6 +167,9 @@ def make(cfg):
         if not problems:
             try:
                 p["words"], p["notes"] = words(p, cfg)
+                if p["left_out"]:
+                    p["notes"].append(f"Instagram allows {data.MAX_PHOTOS} pictures, so these were left out: {', '.join(p['left_out'])}. "
+                                      "Photos with a name of their own are used first.")
                 files = draw(p, cfg, out)
                 made = lambda f: f if (out / f).exists() else None
                 data.save_design(p["id"], {"inputs": p["inputs"], "files": files, "poster": made("poster.jpg"), "video": made("video.mp4"),

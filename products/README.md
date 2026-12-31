@@ -29,12 +29,13 @@ products/
    | A name with the word `inside`, `detail` or `close-up`, such as `What's inside` | A plain slide with that title. It never shows price or MOQ |
 
    For two photos of one design, use `Blue.jpg` and `Blue 2.jpg`. Use at most 10 photos: JPG, PNG, WEBP or HEIC.
+   With more, those with a name of their own are used first. Photos in a folder inside the product folder are not used.
 
    **To choose the background of one picture**, end its name with `bg` and a colour: `Hello Kitty - bg mint.png` or
    `main - bg yellow.png`. Any colour name works, such as `bg pink`, `bg green` or
    `bg sky blue`, and becomes a light shade of that colour. This part is not shown in the title.
 
-   Show the whole product, with nothing cut off, on a plain background. The background is removed for you.
+   Show the whole product, with nothing cut off, on a plain background, without other things such as a desk or pens. The background is removed for you.
 3. Download [details.txt](_COPY%20ME/details.txt), put it in the folder and fill it in:
 
    ```

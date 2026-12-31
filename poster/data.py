@@ -22,6 +22,10 @@ COLOURS = {"apricot": "#fbceb1", "baby pink": "#f4c2c2", "brown": "#8b5a2b", "bu
 SHADE = re.compile(r"^(very|light|pale|pastel|soft|baby|bright|hot|deep|dark|medium) ")
 BG = re.compile(r"[\s_-]*(?<![^\W\d_])bg[\s_-]*((?:[^\W\d_]+(?:[\s_-]+[^\W\d_]+)*)?)", re.I)
 
+# Names given by a camera or an app, which say nothing about the product.
+CAMERA_NAME = re.compile(r"(img|dsc|dcim|pxl|photo|image|picture|screenshot|whatsapp|main|untitled)?[\W\d_]*$|"
+                         r"(img|dsc|pxl|screenshot|whatsapp|chatgpt|gemini)[\W_].*", re.I)
+
 
 class SetupError(Exception):
     """A mistake in the files that the owner can fix."""
@@ -147,8 +151,13 @@ def load_product(folder, cfg):
             problems.append(f"Photo name {f.name!r}: {not_a_colour(colour)}")
     if not p["photos"]:
         problems.append("The folder has no photos.")
+    p["left_out"] = []
     if len(p["photos"]) > MAX_PHOTOS:
-        problems.append(f"Instagram allows {MAX_PHOTOS} pictures in one post, and this folder has {len(p['photos'])}.")
+        # The first photo and those with a name of their own matter most. The order stays as it is.
+        nameless = lambda f: bool(CAMERA_NAME.fullmatch(split_name(f)[0])) and split_name(f)[1] is None
+        use = sorted(p["photos"], key=lambda f: (f != p["photos"][0], nameless(f)))[:MAX_PHOTOS]
+        p["left_out"] = [f.name for f in p["photos"] if f not in use]
+        p["photos"] = [f for f in p["photos"] if f in use]
     p["problems"] = problems
     h = hashlib.sha256()
     for f in sorted(folder.iterdir()):
