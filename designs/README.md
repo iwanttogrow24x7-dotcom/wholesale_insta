@@ -22,6 +22,20 @@ DM to order wholesale @shop.voidstar
 #stationery #stationerywholesaler #wholesale #bulkorders
 ```
 
+## Needs your help
+
+### A5 Fancy Diary Butterfly
+
+- Instagram allows 10 pictures in one post, and this folder has 12.
+
+### A5 fancy mirror sine diary
+
+- Instagram allows 10 pictures in one post, and this folder has 12.
+
+### Avengers Pouch
+
+- Instagram allows 10 pictures in one post, and this folder has 14.
+
 ## Posted
 
 ### A5 Fancy fur unicorn diary
