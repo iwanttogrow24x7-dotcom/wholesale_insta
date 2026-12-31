@@ -6,7 +6,9 @@ Made automatically from the `products` folder. Nothing is posted before you appr
 
 ### A5 Fancy spiral diary with pen & sticky notes
 
-<img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/1.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/2.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/3.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/4.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/5.jpg" width="260">
+<img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/1.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/2.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/3.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/4.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/5.jpg" width="260"> <img src="A5-Fancy-spiral-diary-with-pen-sticky-notes/poster.jpg" width="146">
+
+[Watch the video](A5-Fancy-spiral-diary-with-pen-sticky-notes/video.mp4) | [Prompt for your own AI video](A5-Fancy-spiral-diary-with-pen-sticky-notes/video-prompt.txt)
 
 ```
 A5 Fancy spiral diary with pen & sticky notes
