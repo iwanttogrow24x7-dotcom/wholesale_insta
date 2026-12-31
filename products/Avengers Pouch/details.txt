@@ -1,0 +1,8 @@
+Name: Avengers Pouch
+Price: 124/piece
+MOQ: 6
+Delivery: Delivery anywhere
+Delivery note: Delivery charges extra
+Size: 
+Highlight: 
+Background: 
