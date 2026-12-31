@@ -1,0 +1,35 @@
+name: Tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-designs.txt
+      - run: pip install -q -r requirements-designs.txt
+      - uses: actions/cache@v6
+        with:
+          path: ~/.rembg
+          key: rembg-birefnet-general-lite-u2net
+      - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - run: python -m unittest discover -t . -s tests
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules  # some tests run in a copy of the repository
+      # The whole way from the raw photos of a real product to its pictures, poster and video. Posts nothing.
+      - run: python -m tests.real_product "A5 Fancy fur unicorn diary" result
+      - uses: actions/upload-artifact@v6
+        with:
+          name: result
+          path: result

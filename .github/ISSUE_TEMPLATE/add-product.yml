@@ -1,0 +1,57 @@
+name: Add a product
+description: Raw photos and details in, finished posts out. This form and its photos are public.
+title: "New product"
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Product name
+      placeholder: A5 Fancy fur unicorn diary
+    validations: { required: true }
+  - type: textarea
+    id: photos
+    attributes:
+      label: Photos
+      description: >
+        Add the raw photos here, main photo first. Optional: the word between the square brackets names a photo, such as
+        Hello Kitty, Inside, or Blue - bg mint for a mint background. An MP4 added here is used instead of the automatic video.
+    validations: { required: true }
+  - type: input
+    id: price
+    attributes:
+      label: Price
+      description: Selling price in rupees. Never your cost price.
+      placeholder: 151/piece
+    validations: { required: true }
+  - type: input
+    id: moq
+    attributes:
+      label: MOQ
+      placeholder: "4"
+    validations: { required: true }
+  - type: input
+    id: delivery
+    attributes:
+      label: Delivery
+      value: Delivery anywhere
+    validations: { required: true }
+  - type: input
+    id: delivery_note
+    attributes:
+      label: Delivery note
+      value: Delivery charges extra
+  - type: input
+    id: size
+    attributes:
+      label: Size
+      placeholder: A5
+  - type: input
+    id: highlight
+    attributes:
+      label: Highlight
+      placeholder: With pen & sticky notes
+  - type: input
+    id: background
+    attributes:
+      label: Background
+      description: Any colour name. Leave empty to have one chosen.
