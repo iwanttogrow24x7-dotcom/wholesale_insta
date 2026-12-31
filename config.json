@@ -1,5 +1,5 @@
 {
-  "live": false,
+  "live": true,
   "handle": "@shop.voidstar",
   "call_to_action": "DM to order wholesale",
   "currency": "₹",
@@ -7,5 +7,18 @@
   "post_times": ["11:00"],
   "late_limit_hours": 4,
   "hashtags": ["stationery", "stationerywholesaler", "wholesale", "bulkorders"],
-  "api_version": "v26.0"
+  "api_version": "v26.0",
+  "makers": {
+    "writer": "template",
+    "backdrop": "none",
+    "video": "motion"
+  },
+  "apps": {
+    "instagram": { "on": true },
+    "instagram_reel": { "on": true },
+    "facebook": { "on": false, "page": "" },
+    "facebook_reel": { "on": false, "page": "" },
+    "telegram": { "on": false, "chat": "" },
+    "webhook": { "on": false }
+  }
 }

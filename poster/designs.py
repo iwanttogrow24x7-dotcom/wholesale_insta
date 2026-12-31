@@ -3,6 +3,7 @@
 python -m poster.designs                 make what is missing
 python -m poster.designs approve "Folder name" [version]
 python -m poster.designs hold "Folder name" [version]
+python -m poster.designs remake "Folder name"      make it again, for example after a change in config.json
 """
 import json
 import os
@@ -15,8 +16,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
-from . import data
-from .cut_out import cut_out
+from . import data, plugins
+from .cut_out import cut_out, free_memory
+from .instagram import ApiError
 from .repo import push
 
 ROOT = data.ROOT
@@ -40,6 +42,79 @@ def is_detail(photo):
     return bool(DETAIL.search(data.split_name(photo)[0].replace("_", " ")))
 
 
+def words(p, cfg):
+    """The texts for this product. Returns them and a list of notes."""
+    base = plugins.load("writers", "template").write(p, cfg, {})
+    name, notes = cfg["makers"].get("writer", "template"), []
+    if name != "template":
+        try:
+            plugin = plugins.load("writers", name)
+            new = plugin.write(p, cfg, plugins.secrets(plugin))
+            for key, limit in (("hook", 40), ("intro", 200), ("video_prompt", 1500), ("backdrop_prompt", 1000)):
+                text = " ".join(str(new.get(key) or "").split())
+                # Prices and amounts come from details.txt only, never from a writer.
+                if text and len(text) <= limit and not (key in ("hook", "intro") and re.search(r"[\d₹$%#@]", text)):
+                    base[key] = text
+        except (ApiError, data.SetupError) as e:
+            notes.append(f"The writer {name} did not work, so the fixed texts were used: {e}")
+    return base, notes
+
+
+def own_video(film, target):
+    """Turns any video into the format that Instagram and Facebook accept."""
+    has_sound = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(film)],
+                               capture_output=True, text=True).stdout.strip()
+    silence = [] if has_sound else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(film), *silence, "-map", "0:v:0", "-map", "0:a:0" if has_sound else "1:a",
+                        "-shortest", "-t", "90", "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+                        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "21", "-maxrate", "8M", "-bufsize", "16M",
+                        "-bf", "0", "-g", "60", "-flags", "+cgop", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", "-use_editlist", "0",
+                        "-movflags", "+faststart", str(target)], capture_output=True, text=True)
+    if r.returncode:
+        raise data.SetupError(f"The video {film.name!r} could not be read.")
+
+
+def vertical(p, cfg, work, tmp, out):
+    """Adds the vertical poster and the video. A problem here never stops the pictures."""
+    spec, text, notes = json.loads((work / "product.json").read_text("utf-8")), p["words"], p["notes"]
+    spec |= {"hook": text["hook"], "call_to_action": cfg["call_to_action"], "handle": cfg["handle"]}
+    if data.size_in_name(p):
+        spec["size"] = ""
+    maker = cfg["makers"].get("backdrop", "none")
+    if maker != "none":
+        try:
+            plugin = plugins.load("backdrops", maker)
+            plugin.make(text["backdrop_prompt"], work / "backdrop.png", cfg, plugins.secrets(plugin))
+            from PIL import Image
+            with Image.open(work / "backdrop.png") as im:
+                im.convert("RGB").save(work / "backdrop.jpg", quality=92)
+            spec["backdrop"] = "backdrop.jpg"
+        except (ApiError, data.SetupError, OSError) as e:
+            notes.append(f"The backdrop maker {maker} did not work, so the plain background was used: {e}")
+    (work / "product.json").write_text(json.dumps(spec), "utf-8")
+
+    def poster():
+        r = subprocess.run(["node", str(ROOT / "template" / "make_reel.js"), str(work), str(tmp), "poster"], capture_output=True, text=True)
+        if r.returncode:
+            raise data.SetupError((r.stderr.strip().splitlines() or ["The poster could not be drawn."])[-1])
+        shutil.copy(tmp / f"{work.name}-poster.jpg", out / "poster.jpg")
+
+    def video():
+        name = cfg["makers"].get("video", "motion")
+        if p["own_video"]:
+            own_video(p["own_video"], out / "video.mp4")
+        elif name != "none":
+            plugin = plugins.load("videos", name)
+            shutil.copy(plugin.make(work, tmp, p, cfg, plugins.secrets(plugin)), out / "video.mp4")
+
+    for what, make_it in (("poster", poster), ("video", video)):
+        try:
+            make_it()
+        except (ApiError, data.SetupError, OSError) as e:
+            notes.append(f"There is no {what}: {e}")
+    (out / "video-prompt.txt").write_text(text["video_prompt"] + "\n", "utf-8")
+
+
 def draw(p, cfg, out):
     """Runs the ad template. Returns the names of the pictures in posting order."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -50,6 +125,7 @@ def draw(p, cfg, out):
         for i, photo in enumerate(p["photos"]):
             names[photo.name] = f"{i}.png"
             cut_out(photo, work / f"{i}.png")
+        free_memory()
         spec["main_image"] = "0.png"
         spec["slides"] = [{"image": names[f.name], "label": label(f), "detail": is_detail(f)} for f in p["photos"][1:]]
         # Optional hand-made settings for the template, written with the folder's own file names.
@@ -77,22 +153,27 @@ def draw(p, cfg, out):
         for i in range(1, len(spec["slides"]) + 2):
             files.append(f"{i}.jpg")
             shutil.copy(Path(tmp) / (p["id"] + (f"-{i}" if i > 1 else "") + ".jpg"), out / files[-1])
+        vertical(p, cfg, work, Path(tmp), out)
         return files
 
 
 def make(cfg):
     """Returns the ids of products that need the owner's help."""
-    products, stuck = data.load_products(cfg), []
+    products, posts, stuck = data.load_products(cfg), data.load_state()["posts"], []
     for p in products:
         design, out = data.load_design(p["id"]), ROOT / "designs" / p["id"]
-        if design.get("inputs") == p["inputs"] and design.get("files"):
+        # Designs from before there were posters and videos get them, unless they are approved or posted already.
+        old = "poster" not in design and not design.get("approved") and p["id"] not in posts
+        if design.get("inputs") == p["inputs"] and design.get("files") and not old:
             continue
         problems = list(p["problems"])
         if not problems:
             try:
+                p["words"], p["notes"] = words(p, cfg)
                 files = draw(p, cfg, out)
-                data.save_design(p["id"], {"inputs": p["inputs"], "files": files,
-                                           "caption": data.caption(p, cfg), "approved": None})
+                made = lambda f: f if (out / f).exists() else None
+                data.save_design(p["id"], {"inputs": p["inputs"], "files": files, "poster": made("poster.jpg"), "video": made("video.mp4"),
+                                           "caption": data.caption(p, cfg, p["words"]["intro"]), "notes": p["notes"], "approved": None})
                 print(f"{p['folder'].name}: made {len(files)} picture(s), waiting for approval")
                 continue
             except (data.SetupError, ValueError, OSError) as e:
@@ -120,7 +201,9 @@ def decide(cfg, decision, name, version=""):
     if not design.get("files") or design["inputs"] != p["inputs"] or not p["inputs"].startswith(version):
         raise data.SetupError(f"{p['folder'].name} has no finished design for its current photos and details. "
                               "Look at the new preview first, then approve it.")
-    if decision == "approve":
+    if decision == "remake":
+        design = {}
+    elif decision == "approve":
         design["approved"] = design["approved"] or datetime.now(timezone.utc).isoformat()
     else:
         design["approved"] = None
@@ -138,6 +221,13 @@ def write_page(cfg):
             groups["Needs your help"].append(text + "\n".join(f"- {x}" for x in design["problems"]) + "\n")
             continue
         text += " ".join(f'<img src="{quote(p["id"])}/{f}" width="260">' for f in design["files"])
+        folder = quote(p["id"])
+        if design.get("poster"):
+            text += f' <img src="{folder}/poster.jpg" width="146">'
+        links = [f"[{label}]({folder}/{f})" for label, f in (("Watch the video", design.get("video")), ("Prompt for your own AI video", design.get("video") and "video-prompt.txt")) if f]
+        if links:
+            text += "\n\n" + " | ".join(links)
+        text += "".join(f"\n\n**Note:** {x}" for x in design.get("notes", []))
         text += "\n\n```\n" + design["caption"] + "\n```\n"
         post = state["posts"].get(p["id"], {})
         if post.get("status") == "posted":
@@ -157,8 +247,8 @@ def main():
     try:
         cfg, error = data.load_config(), None
         if name:
-            if decision not in ("approve", "hold"):
-                raise data.SetupError("Say approve or hold before the product's name.")
+            if decision not in ("approve", "hold", "remake"):
+                raise data.SetupError("Say approve, hold or remake before the product's name.")
             try:
                 decide(cfg, decision, name, version)
             except data.SetupError as e:

@@ -30,8 +30,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - run: pip install -q "Pillow>=11"  # data.py uses its list of colour names
       - name: Run
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          # Only needed by the apps that are on in config.json. An empty one is fine.
+          FB_TOKEN: ${{ secrets.FB_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           ACTION: ${{ inputs.action || 'run' }}
         run: python -m poster "$ACTION"

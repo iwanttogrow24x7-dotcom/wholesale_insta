@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 
 def finished(state, p):
-    return state["posts"].get(p["id"], {}).get("status") in ("posted", "failed")
+    return state["posts"].get(p["id"], {}).get("status") in ("posted", "failed", "released")
 
 
 def open_slot(cfg, state, now):

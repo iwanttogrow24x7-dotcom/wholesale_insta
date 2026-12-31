@@ -1,5 +1,7 @@
 # Add a product
 
+**From a phone, use [the form](https://github.com/iwanttogrow24x7-dotcom/wholesale_insta/issues/new?template=add-product.yml).** It makes the folder below for you.
+
 **This `products` folder is the only place photos and details are read from.** One folder is one product and becomes one Instagram post.
 
 Copy this finished example: [A5 Fancy spiral diary with pen & sticky notes](A5%20Fancy%20spiral%20diary%20with%20pen%20%26%20sticky%20notes)
@@ -15,7 +17,7 @@ products/
     details.txt                      price, MOQ and the rest
 ```
 
-## Steps
+## Steps on a computer
 
 1. On your computer, make a folder named after the product.
 2. Put in the raw photos, as they come from the camera, and name them:
@@ -52,5 +54,7 @@ products/
 `Size`, `Highlight` and `Background` are optional. `Highlight` is one short selling point. `Background` is any colour name,
 for every picture that has no `bg` colour in its name. Left out, one that suits those photos is chosen for you. `Post at` sets an exact
 time, such as `2027-01-31 18:30`.
+
+To use your own video instead of the automatic one, put one MP4 in the folder.
 
 To hold a product back, start its folder name with `_`. Renaming the folder of a posted product posts it again.
