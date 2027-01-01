@@ -11,8 +11,14 @@
       "at": "2026-12-26T16:15:40.992960+00:00",
       "media_id": "17980451541170465",
       "link": "https://www.instagram.com/p/DhawlaMjstl/"
+    },
+    "A5-Fancy-Diary-Butterfly": {
+      "status": "started",
+      "slot": "2027-01-01T11:00:00+05:30",
+      "tries": 0
     }
   },
   "slots": [],
-  "active": "2026-12-26T00:46:05.790793+00:00"
+  "active": "2026-12-26T00:46:05.790793+00:00",
+  "apps": {}
 }
