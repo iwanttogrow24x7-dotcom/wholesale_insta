@@ -245,6 +245,14 @@ class Flow(unittest.TestCase):
                 self.assertEqual((im.format, im.size), ("JPEG", (1080, 1080)))
         self.assertEqual(len(data.load_design("Pen-box")["files"]), 3)
 
+    def test_too_many_photos_keeps_the_named_ones(self):
+        self.product("Pen box", ["main.png", "Zebra.png", "inside.png"] + [f"Gemini_Generated_Image_ab{i:02}.png" for i in range(10)])
+        self.design()
+        p, design = data.load_product(self.root / "products/Pen box", self.cfg), data.load_design("Pen-box")
+        self.assertEqual((len(p["photos"]), p["left_out"]), (10, [f"Gemini_Generated_Image_ab{i:02}.png" for i in (7, 8, 9)]))
+        self.assertTrue({"main.png", "Zebra.png", "inside.png"} <= {f.name for f in p["photos"]})
+        self.assertIn("ab09.png", design["notes"][0])
+
     def test_unknown_backgrounds_are_explained(self):
         self.product("Pen box", ["main.png", "Red - bg pnik.png"])
         self.product("Good", ["main - bg purple.png"])
