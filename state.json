@@ -27,7 +27,9 @@
     "instagram_reel": {
       "A5-Fancy-Diary-Butterfly": {
         "tries": 0,
-        "status": "sending"
+        "status": "posted",
+        "at": "2027-01-01T06:27:33.396300+00:00",
+        "link": "https://www.instagram.com/reel/DhpJ7mcvwoj/"
       }
     }
   }
