@@ -17,7 +17,7 @@ from unittest import mock
 from PIL import Image
 
 from poster import __main__ as app
-from poster import data, designs, instagram, intake, plugins, schedule, share, web
+from poster import data, designs, instagram, intake, plugins, schedule, share, voice, web
 from poster.apps import facebook, facebook_reel, instagram_reel, telegram, webhook
 from poster.backdrops import cloudflare, gemini as gemini_picture
 from poster.writers import gemini
@@ -171,7 +171,8 @@ class Makers(Base):
 
     def test_every_plugin_can_be_loaded_and_keeps_its_contract(self):
         root = Path(plugins.__file__).parent
-        for kind, call in (("apps", ("check", "publish")), ("writers", ("write",)), ("backdrops", ("make",)), ("videos", ("make",))):
+        for kind, call in (("apps", ("check", "publish")), ("writers", ("write",)), ("backdrops", ("make",)), ("videos", ("make",)),
+                           ("voices", ("make",))):
             for f in (root / kind).glob("[a-z]*.py"):
                 for c in call:
                     self.assertTrue(callable(getattr(plugins.load(kind, f.stem), c)), f)
@@ -184,7 +185,8 @@ class Makers(Base):
 
     def test_every_secret_of_a_plugin_reaches_its_workflow(self):
         root = Path(plugins.__file__).parent
-        for kind, flow in (("apps", "instagram.yml"), ("writers", "designs.yml"), ("backdrops", "designs.yml"), ("videos", "designs.yml")):
+        for kind, flow in (("apps", "instagram.yml"), ("writers", "designs.yml"), ("backdrops", "designs.yml"), ("videos", "designs.yml"),
+                           ("voices", "designs.yml")):
             text = (data.ROOT / ".github/workflows" / flow).read_text()
             for f in (root / kind).glob("[a-z]*.py"):
                 for names in getattr(plugins.load(kind, f.stem), "SECRETS", ()):
@@ -230,6 +232,41 @@ class Makers(Base):
         self.assertEqual(info, ["h264,1080,1920", "aac"])
         with self.assertRaises(data.SetupError):
             designs.own_video(self.tmp / "video.mp4", self.tmp / "x.mp4")
+
+
+class Voice(Base):
+    def test_the_text_needs_hindi_words(self):
+        cfg = {**data.load_config()}
+        first, second = voice.script({"hindi_name": "मिरर शाइन डायरी", "hindi_feature": "चमकदार मिरर कवर"}, cfg)
+        self.assertIn("पेश है मिरर शाइन डायरी, चमकदार मिरर कवर के साथ।", first)
+        self.assertNotIn("{", first + second)
+        for name, why in (("", "add Hindi name"), ("Mirror diary", "Hindi letters"), ("A5 डायरी", "Hindi letters")):
+            with self.assertRaisesRegex(data.SetupError, why):
+                voice.script({"hindi_name": name, "hindi_feature": "कवर"}, cfg)
+
+    def sound(self, f):
+        """The moments, in tenths of a second, at which something can be heard."""
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+        s = memoryview(raw).cast("h")
+        return [n for n in range(len(s) // 800) if max(map(abs, s[n * 800:n * 800 + 800])) > 1000]
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+    def test_how_to_order_is_said_at_the_end(self):
+        ff = lambda *a: subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *a], check=True)
+        parts = [self.tmp / "0.wav", self.tmp / "1.wav"]
+        for f, d in zip(parts, (3, 2)):
+            ff("-f", "lavfi", "-i", f"sine=300:d={d}:r=24000", str(f))
+        film = self.tmp / "film.mp4"
+        for length, begin in ((12, 62), (6.5, 36)):
+            ff("-f", "lavfi", "-i", f"testsrc=s=108x192:d={length}:r=30", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest", "-bf", "0", str(film))
+            voice.add(film, parts, self.tmp / "out.mp4")
+            heard = self.sound(self.tmp / "out.mp4")
+            self.assertAlmostEqual(voice.seconds(self.tmp / "out.mp4"), length, delta=0.1)
+            self.assertAlmostEqual(heard[0], 3, delta=1)
+            self.assertAlmostEqual(next(b for a, b in zip(heard, heard[1:]) if b - a > 1), begin, delta=1)
+        ff("-f", "lavfi", "-i", "testsrc=s=108x192:d=4:r=30", str(film))
+        with self.assertRaisesRegex(data.SetupError, "too short"):
+            voice.add(film, parts, self.tmp / "out.mp4")
 
 
 class Follow(Base):

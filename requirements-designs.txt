@@ -3,3 +3,6 @@ pillow-heif>=0.18
 rembg==2.0.98
 onnxruntime>=1.23
 scipy
+numpy
+phonemizer==3.6.0
+espeakng-loader==0.2.4

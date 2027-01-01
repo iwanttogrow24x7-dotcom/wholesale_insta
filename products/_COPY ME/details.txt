@@ -6,3 +6,5 @@ Delivery note: Delivery charges extra
 Size: 
 Highlight: 
 Background: 
+Hindi name: 
+Hindi feature: 

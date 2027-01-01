@@ -12,7 +12,7 @@ from pathlib import Path
 from . import data, designs
 from .repo import push
 
-FIELDS = ("Price", "MOQ", "Delivery", "Delivery note", "Size", "Highlight", "Background")
+FIELDS = ("Price", "MOQ", "Delivery", "Delivery note", "Size", "Highlight", "Background", "Hindi name", "Hindi feature")
 # Only files that were dropped into the form on GitHub are downloaded.
 FILE = re.compile(r"https://github\.com/user-attachments/assets/[0-9a-fA-F-]{36}")
 MAX_BYTES = 100_000_000

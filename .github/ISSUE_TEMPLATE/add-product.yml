@@ -55,3 +55,15 @@ body:
     attributes:
       label: Background
       description: Any colour name. Leave empty to have one chosen.
+  - type: input
+    id: hindi_name
+    attributes:
+      label: Hindi name
+      description: Said in the video. 2 to 4 words in Hindi letters, without digits. Leave empty for a video without a voice.
+      placeholder: मिरर शाइन डायरी
+  - type: input
+    id: hindi_feature
+    attributes:
+      label: Hindi feature
+      description: One thing the buyer gets, 2 to 4 words in Hindi letters.
+      placeholder: चमकदार मिरर कवर

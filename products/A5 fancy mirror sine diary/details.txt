@@ -6,3 +6,5 @@ Delivery note: Delivery charges extra
 Size: A5
 Highlight: 
 Background: 
+Hindi name: मिरर शाइन डायरी
+Hindi feature: चमकदार मिरर कवर
