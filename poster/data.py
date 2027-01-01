@@ -117,6 +117,7 @@ def load_product(folder, cfg):
          "price": number.group() if number else "", "unit": f"per {unit}" if unit else "", "moq": moq,
          "delivery": d.get("delivery", ""), "delivery_note": d.get("delivery note", ""),
          "size": d.get("size", ""), "highlight": d.get("highlight", ""),
+         "hindi_name": d.get("hindi name", ""), "hindi_feature": d.get("hindi feature", ""),
          "theme": theme_of(d.get("background", "")), "post_at": None}
     if not problem:
         missing = [label for key, label in (("price", "Price"), ("unit", "the unit after the price, such as 192/piece"),

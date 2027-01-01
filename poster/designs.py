@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
-from . import data, plugins
+from . import data, plugins, voice
 from .cut_out import cut_out, free_memory
 from .instagram import ApiError
 from .repo import push
@@ -101,8 +101,21 @@ def vertical(p, cfg, work, tmp, out):
         if p["own_video"]:
             own_video(p["own_video"], out / "video.mp4")
         elif name != "none":
-            plugin = plugins.load("videos", name)
-            shutil.copy(plugin.make(work, tmp, p, cfg, plugins.secrets(plugin)), out / "video.mp4")
+            parts, plugin = None, plugins.load("videos", name)
+            try:
+                parts = voice.speak(p, cfg, tmp)
+                if parts:
+                    voice.make_room(work, parts)
+            except (ApiError, data.SetupError, OSError) as e:
+                notes.append(f"The video has no voice: {e}")
+            film = plugin.make(work, tmp, p, cfg, plugins.secrets(plugin))
+            try:
+                if parts:
+                    voice.add(film, parts, tmp / "with-voice.mp4")
+                    film = tmp / "with-voice.mp4"
+            except (data.SetupError, OSError) as e:
+                notes.append(f"The video has no voice: {e}")
+            shutil.copy(film, out / "video.mp4")
 
     for what, make_it in (("poster", poster), ("video", video)):
         try:

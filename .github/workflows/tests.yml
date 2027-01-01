@@ -22,13 +22,17 @@ jobs:
         with:
           path: ~/.rembg
           key: rembg-birefnet-general-lite-u2net
+      - uses: actions/cache@v6
+        with:
+          path: ~/.kokoro
+          key: kokoro-1939ad2a-hf_beta
       - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium
       - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
       - run: python -m unittest discover -t . -s tests
         env:
           NODE_PATH: ${{ github.workspace }}/node_modules  # some tests run in a copy of the repository
       # The whole way from the raw photos of a real product to its pictures, poster and video. Posts nothing.
-      - run: python -m tests.real_product "A5 Fancy fur unicorn diary" result
+      - run: python -m tests.real_product "A5 fancy mirror sine diary" result
       - uses: actions/upload-artifact@v6
         with:
           name: result

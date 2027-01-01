@@ -50,7 +50,10 @@ const scenes = kind === 'poster' ? [scene(1, main, title(p.name, facts) + produc
   scene(2.4, main, `<div class="abs card" data-in="pop" data-at="0.1"><img src="${logo}"><div style="font-size:112px;font-weight:800;line-height:1">VOID STAR</div></div>
     <div class="abs cta" data-in="up" data-at="0.45" style="background:${main.sticker};color:${main.stickerText}"><div style="font-size:62px;font-weight:800">${esc(p.call_to_action)}</div><div style="font-size:52px;font-weight:700">${esc(p.handle)}</div></div>`),
 ];
+// A short video is slowed down when the voice needs more time.
+const slower = kind === 'video' ? Math.max(1, (p.min_seconds || 0) / scenes.reduce((sum, s) => sum + s.seconds, 0)) : 1;
 let at = 0;
+for (const s of scenes) s.seconds *= slower;
 for (const s of scenes) { s.start = at; at += s.seconds; }
 
 const html = `<!doctype html><meta charset="utf-8"><style>${fonts}
