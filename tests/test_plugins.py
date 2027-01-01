@@ -309,6 +309,14 @@ class Follow(Base):
         self.assertEqual(self.go(), [])
         self.assertEqual(self.state["apps"], {})
 
+    def test_only_video_apps_go_before_the_pictures(self):
+        self.good.NEEDS_VIDEO = True
+        self.state["posts"]["Pen"].update(status="waiting", pictures_at=self.now.isoformat())
+        names = lambda: [x[1] for x in share.due(self.cfg, self.state, [{"id": "Pen"}], self.now)]
+        self.assertEqual(names(), ["good"])
+        self.state["posts"]["Pen"]["status"] = "posted"
+        self.assertEqual(names(), ["good", "bad"])
+
     def test_other_apps_work_with_instagram_off(self):
         self.cfg["apps"]["instagram"]["on"] = False
         state, p = {"posts": {}, "slots": [], "apps": {}}, {"id": "Pen", "name": "Pen"}

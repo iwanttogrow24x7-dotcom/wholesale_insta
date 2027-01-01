@@ -5,6 +5,7 @@
   "currency": "₹",
   "timezone": "Asia/Kolkata",
   "post_times": ["11:00"],
+  "pictures_time": "19:00",
   "late_limit_hours": 4,
   "hashtags": ["stationery", "stationerywholesaler", "wholesale", "bulkorders"],
   "api_version": "v26.0",

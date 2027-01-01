@@ -36,7 +36,7 @@ def load_config():
         cfg = json.loads((ROOT / "config.json").read_text("utf-8"))
     except json.JSONDecodeError as e:
         raise SetupError(f"config.json has a typo on line {e.lineno}: {e.msg}")
-    for t in cfg["post_times"]:
+    for t in cfg["post_times"] + ([cfg["pictures_time"]] if cfg.get("pictures_time") else []):
         if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t):
             raise SetupError(f"config.json: post time {t!r} must look like 09:30")
     cfg.setdefault("makers", {})

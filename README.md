@@ -7,7 +7,7 @@ Raw photos and details in, finished posts out. GitHub makes the pictures, a vert
 2. **Look:** a few minutes later the ads, the video and the caption appear in [designs](designs/README.md).
 3. **Approve:** Claude shows you new designs in the project chat and asks. Or open
    [Product designs](https://github.com/iwanttogrow24x7-dotcom/wholesale_insta/actions/workflows/designs.yml), click **Run workflow**, type the folder name and run it.
-4. **Posting:** one approved product goes out at each posting time, oldest approval first.
+4. **Posting:** one approved product goes out at each posting time, oldest approval first. Its video goes at the posting time (11:00) and its pictures the same evening, at `pictures_time` (19:00). Without `pictures_time` in `config.json`, or with reels off, the pictures go at the posting time.
 
 Apps, video makers and AI services can be added or swapped: see [PLUGINS.md](PLUGINS.md).
 

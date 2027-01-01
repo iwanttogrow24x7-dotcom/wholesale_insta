@@ -89,7 +89,8 @@ def failed_try(state, pid, error):
 def post(ig, state, p, slot):
     old = state["posts"].get(p["id"], {})
     files = [ROOT / "designs" / p["id"] / f for f in p["design"]["files"]]
-    entry = {"status": "started", "slot": slot, "tries": old.get("tries", 0)}
+    entry = {"status": "started", "slot": slot, "tries": old.get("tries", 0),
+             **{k: old[k] for k in ("at", "pictures_at") if "pictures_at" in old}}
     state["posts"][p["id"]] = entry
     sha = save(state, f"Prepare {p['id']}")
     try:
@@ -112,7 +113,7 @@ def post(ig, state, p, slot):
         failed_try(state, p["id"], e)
 
 
-def lead(cfg, state, products, job):
+def lead(cfg, state, products, job, pictures=None):
     """The scheduled post on Instagram. With Instagram switched off, the product is only released to the other apps."""
     if not plugins.instagram_on(cfg):
         if job:
@@ -131,6 +132,17 @@ def lead(cfg, state, products, job):
             if "rejected the media" in str(e):
                 state["posts"][waiting[0]]["status"] = "started"
             failed_try(state, waiting[0], e)
+    elif pictures:
+        post(ig, state, pictures, None)
+    elif job and plugins.video_first(cfg):
+        now = datetime.now(timezone.utc)
+        if job[1]:
+            state["slots"].append(job[1])
+        # share.follow sends the video in this same run.
+        state["posts"][job[0]["id"]] = {"status": "waiting", "at": now.isoformat(),
+                                        "pictures_at": schedule.pictures_time_after(cfg, now).isoformat()}
+        save(state, f"Video first: {job[0]['id']}")
+        print(f"{job[0]['id']}: the video goes now, the pictures at {cfg['pictures_time']}")
     elif job:
         post(ig, state, *job)
     else:
@@ -155,15 +167,17 @@ def make_item(p):
 def cmd_run(cfg, force=False):
     now = datetime.now(timezone.utc)
     products, state = data.approved_products(cfg), data.load_state()
-    job = schedule.next_job(cfg, products, state, now, force)
+    pictures = schedule.next_pictures(cfg, products, state, now, force)
+    job = None if pictures else schedule.next_job(cfg, products, state, now, force)
     if not cfg["live"]:
         print("Practice mode: nothing was posted. Set \"live\": true in config.json to start.")
-        print(f"Would post now: {job[0]['id']} {job[0]['name']}" if job else "Nothing is due now.")
+        p = pictures or job and job[0]
+        print(f"Would post now: {p['id']} {p['name']}" if p else "Nothing is due now.")
         return
     problems = []
     try:
         keep_active(state, now)
-        lead(cfg, state, products, job)
+        lead(cfg, state, products, job, pictures)
     except instagram.ApiError as e:
         problems.append(f"instagram: {e}")
     problems += share.follow(cfg, state, products, save, make_item)

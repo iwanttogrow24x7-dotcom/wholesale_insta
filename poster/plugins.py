@@ -34,5 +34,10 @@ def apps_on(cfg):
     return {name: app for name, app in cfg.get("apps", {}).items() if app.get("on") and name != "instagram"}
 
 
+def video_first(cfg):
+    """Whether the video goes out at the posting time and the pictures later, at "pictures_time"."""
+    return bool(cfg.get("pictures_time")) and instagram_on(cfg) and "instagram_reel" in apps_on(cfg)
+
+
 def instagram_on(cfg):
     return cfg.get("apps", {}).get("instagram", {}).get("on", True)

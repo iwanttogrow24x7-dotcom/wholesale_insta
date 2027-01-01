@@ -1,7 +1,9 @@
-"""Takes a product that just went out to the other apps that are switched on, once per app."""
+"""Takes a product that just went out to the other apps that are switched on, once per app.
+
+With "pictures_time" in config.json, apps that need the video come first and the others wait for the pictures."""
 from datetime import datetime, timedelta, timezone
 
-from . import data, plugins
+from . import data, plugins, schedule
 from .instagram import ApiError
 
 MAX_TRIES = 3
@@ -9,15 +11,25 @@ WINDOW = timedelta(hours=48)  # an app that is switched on later does not receiv
 DONE = ("posted", "failed", "unsure", "skipped")
 
 
+def needs_video(name):
+    try:
+        return getattr(plugins.load("apps", name), "NEEDS_VIDEO", False)
+    except data.SetupError:
+        return True  # follow() explains what is wrong
+
+
 def due(cfg, state, products, now):
     out = []
     for p in products:
         lead = state["posts"].get(p["id"], {})
-        if lead.get("status") not in ("posted", "failed", "released") or not lead.get("at"):
+        waiting = schedule.video_first(state, p)
+        if not (waiting or schedule.finished(state, p)) or not lead.get("at"):
             continue
         if now - datetime.fromisoformat(lead["at"]) > WINDOW:
             continue
         for name, app in plugins.apps_on(cfg).items():
+            if waiting and not needs_video(name):
+                continue
             if state["apps"].get(name, {}).get(p["id"], {}).get("status") not in DONE:
                 out.append((p, name, app))
     return out
