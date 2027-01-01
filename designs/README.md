@@ -4,24 +4,6 @@ Made automatically from the `products` folder. Nothing is posted before you appr
 
 ## Waiting for your approval
 
-### A5 Fancy Diary Butterfly
-
-<img src="A5-Fancy-Diary-Butterfly/1.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/2.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/3.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/4.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/poster.jpg" width="146">
-
-[Watch the video](A5-Fancy-Diary-Butterfly/video.mp4) | [Prompt for your own AI video](A5-Fancy-Diary-Butterfly/video-prompt.txt)
-
-```
-A5 Fancy Diary Butterfly
-
-Price: ₹178 per piece
-Minimum order: 4 pieces
-Delivery anywhere. Delivery charges extra
-
-DM to order wholesale @shop.voidstar
-
-#stationery #stationerywholesaler #wholesale #bulkorders
-```
-
 ### A5 fancy mirror sine diary
 
 <img src="A5-fancy-mirror-sine-diary/1.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/2.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/3.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/4.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/5.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/6.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/poster.jpg" width="146">
@@ -69,6 +51,26 @@ Avengers Pouch
 
 Price: ₹124 per piece
 Minimum order: 6 pieces
+Delivery anywhere. Delivery charges extra
+
+DM to order wholesale @shop.voidstar
+
+#stationery #stationerywholesaler #wholesale #bulkorders
+```
+
+## Approved
+
+### A5 Fancy Diary Butterfly
+
+<img src="A5-Fancy-Diary-Butterfly/1.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/2.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/3.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/4.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/poster.jpg" width="146">
+
+[Watch the video](A5-Fancy-Diary-Butterfly/video.mp4) | [Prompt for your own AI video](A5-Fancy-Diary-Butterfly/video-prompt.txt)
+
+```
+A5 Fancy Diary Butterfly
+
+Price: ₹178 per piece
+Minimum order: 4 pieces
 Delivery anywhere. Delivery charges extra
 
 DM to order wholesale @shop.voidstar
