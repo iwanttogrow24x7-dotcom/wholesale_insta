@@ -88,27 +88,6 @@ DM to order wholesale @shop.voidstar
 #stationery #stationerywholesaler #wholesale #bulkorders
 ```
 
-### Double wall stainless steel non-sipper water bottle 500ml
-
-<img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/1.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/2.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/3.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/4.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/5.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/6.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/7.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/8.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/poster.jpg" width="146">
-
-[Watch the video](Double-wall-stainless-steel-non-sipper-water-bottle-500ml/video.mp4) | [Prompt for your own AI video](Double-wall-stainless-steel-non-sipper-water-bottle-500ml/video-prompt.txt)
-
-**Note:** Photos that were left out: Double wall stainless steel non-sipper water bottle 500ml mix 1.png, Double wall stainless steel non-sipper water bottle 500ml mix 2.png, Double wall stainless steel non-sipper water bottle 500ml table.png, Double wall stainless steel non-sipper water bottle 500ml zoom 1.png, Double wall stainless steel non-sipper water bottle 500ml zoom 2.png. Desk scenes, close-ups and pictures with text make no clean ad, and Instagram allows 10 pictures.
-
-```
-Double Wall Stainless Steel Non-Sipper Water Bottle 500ml
-
-Price: ₹347 per piece
-Minimum order: 6 pieces
-Available in multiple colours with integrated carrying loop, double-wall insulation and leakproof silicone seal
-Delivery anywhere. Delivery charges extra
-
-DM to order wholesale @shop.voidstar
-
-#stationery #stationerywholesaler #wholesale #bulkorders
-```
-
 ### Double wall stainless steel non-sipper water bottle 1000ml
 
 <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/1.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/2.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/3.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/4.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/5.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/6.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/7.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/poster.jpg" width="146">
@@ -173,6 +152,27 @@ DM to order wholesale @shop.voidstar
 ```
 
 ## Approved
+
+### Double wall stainless steel non-sipper water bottle 500ml
+
+<img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/1.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/2.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/3.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/4.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/5.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/6.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/7.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/8.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-500ml/poster.jpg" width="146">
+
+[Watch the video](Double-wall-stainless-steel-non-sipper-water-bottle-500ml/video.mp4) | [Prompt for your own AI video](Double-wall-stainless-steel-non-sipper-water-bottle-500ml/video-prompt.txt)
+
+**Note:** Photos that were left out: Double wall stainless steel non-sipper water bottle 500ml mix 1.png, Double wall stainless steel non-sipper water bottle 500ml mix 2.png, Double wall stainless steel non-sipper water bottle 500ml table.png, Double wall stainless steel non-sipper water bottle 500ml zoom 1.png, Double wall stainless steel non-sipper water bottle 500ml zoom 2.png. Desk scenes, close-ups and pictures with text make no clean ad, and Instagram allows 10 pictures.
+
+```
+Double Wall Stainless Steel Non-Sipper Water Bottle 500ml
+
+Price: ₹347 per piece
+Minimum order: 6 pieces
+Available in multiple colours with integrated carrying loop, double-wall insulation and leakproof silicone seal
+Delivery anywhere. Delivery charges extra
+
+DM to order wholesale @shop.voidstar
+
+#stationery #stationerywholesaler #wholesale #bulkorders
+```
 
 ### Double wall stainless steel non-sipper water bottle 550ml
 
