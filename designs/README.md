@@ -109,27 +109,6 @@ DM to order wholesale @shop.voidstar
 #stationery #stationerywholesaler #wholesale #bulkorders
 ```
 
-### Double wall stainless steel non-sipper water bottle 550ml
-
-<img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/1.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/2.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/3.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/4.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/5.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/6.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/7.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/poster.jpg" width="146">
-
-[Watch the video](Double-wall-stainless-steel-non-sipper-water-bottle-550ml/video.mp4) | [Prompt for your own AI video](Double-wall-stainless-steel-non-sipper-water-bottle-550ml/video-prompt.txt)
-
-**Note:** Photos that were left out: Double wall stainless steel non-sipper water bottle 550ml table.png. Desk scenes, close-ups and pictures with text make no clean ad, and Instagram allows 10 pictures.
-
-```
-Double Wall Stainless Steel Non-Sipper Water Bottle 550ml
-
-Price: ₹171 per piece
-Minimum order: 5 pieces
-Vacuum insulated, keeps hot 10 hours, carry strap
-Delivery anywhere. Delivery charges extra
-
-DM to order wholesale @shop.voidstar
-
-#stationery #stationerywholesaler #wholesale #bulkorders
-```
-
 ### Double wall stainless steel non-sipper water bottle 1000ml
 
 <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/1.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/2.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/3.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/4.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/5.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/6.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/7.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-1000ml/poster.jpg" width="146">
@@ -172,6 +151,50 @@ DM to order wholesale @shop.voidstar
 #stationery #stationerywholesaler #wholesale #bulkorders
 ```
 
+### Soft pouch with 2 pocket
+
+<img src="Soft-pouch-with-2-pocket/1.jpg" width="260"> <img src="Soft-pouch-with-2-pocket/2.jpg" width="260"> <img src="Soft-pouch-with-2-pocket/3.jpg" width="260"> <img src="Soft-pouch-with-2-pocket/4.jpg" width="260"> <img src="Soft-pouch-with-2-pocket/5.jpg" width="260"> <img src="Soft-pouch-with-2-pocket/poster.jpg" width="146">
+
+[Watch the video](Soft-pouch-with-2-pocket/video.mp4) | [Prompt for your own AI video](Soft-pouch-with-2-pocket/video-prompt.txt)
+
+**Note:** Photos that were left out: Soft pouch with 2 pocket mix.png, Soft pouch with 2 pocket size.png, Soft pouch with 2 pocket table.png, Soft pouch with 2 pocket zoom.png. Desk scenes, close-ups and pictures with text make no clean ad, and Instagram allows 10 pictures.
+
+```
+Soft Pouch With 2 Pocket 20 cm x 10 cm
+
+Price: ₹219 per piece
+Minimum order: 6 pieces
+Backpack-shaped pencil pouch with 2 zip pockets and a 3D Stitch ice-cream rubber patch
+Delivery anywhere. Delivery charges extra
+
+DM to order wholesale @shop.voidstar
+
+#stationery #stationerywholesaler #wholesale #bulkorders
+```
+
+## Approved
+
+### Double wall stainless steel non-sipper water bottle 550ml
+
+<img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/1.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/2.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/3.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/4.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/5.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/6.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/7.jpg" width="260"> <img src="Double-wall-stainless-steel-non-sipper-water-bottle-550ml/poster.jpg" width="146">
+
+[Watch the video](Double-wall-stainless-steel-non-sipper-water-bottle-550ml/video.mp4) | [Prompt for your own AI video](Double-wall-stainless-steel-non-sipper-water-bottle-550ml/video-prompt.txt)
+
+**Note:** Photos that were left out: Double wall stainless steel non-sipper water bottle 550ml table.png. Desk scenes, close-ups and pictures with text make no clean ad, and Instagram allows 10 pictures.
+
+```
+Double Wall Stainless Steel Non-Sipper Water Bottle 550ml
+
+Price: ₹171 per piece
+Minimum order: 5 pieces
+Vacuum insulated, keeps hot 10 hours, carry strap
+Delivery anywhere. Delivery charges extra
+
+DM to order wholesale @shop.voidstar
+
+#stationery #stationerywholesaler #wholesale #bulkorders
+```
+
 ### Pencil pouch astro space
 
 <img src="Pencil-pouch-astro-space/1.jpg" width="260"> <img src="Pencil-pouch-astro-space/2.jpg" width="260"> <img src="Pencil-pouch-astro-space/3.jpg" width="260"> <img src="Pencil-pouch-astro-space/4.jpg" width="260"> <img src="Pencil-pouch-astro-space/5.jpg" width="260"> <img src="Pencil-pouch-astro-space/poster.jpg" width="146">
@@ -207,27 +230,6 @@ Plastic Water Bottle With Handle 750ml
 Price: ₹154 per piece
 Minimum order: 4 pieces
 Cartoon print bottle with carry handle and straw cap
-Delivery anywhere. Delivery charges extra
-
-DM to order wholesale @shop.voidstar
-
-#stationery #stationerywholesaler #wholesale #bulkorders
-```
-
-### Soft pouch with 2 pocket
-
-<img src="Soft-pouch-with-2-pocket/1.jpg" width="260"> <img src="Soft-pouch-with-2-pocket/2.jpg" width="260"> <img src="Soft-pouch-with-2-pocket/3.jpg" width="260"> <img src="Soft-pouch-with-2-pocket/4.jpg" width="260"> <img src="Soft-pouch-with-2-pocket/5.jpg" width="260"> <img src="Soft-pouch-with-2-pocket/poster.jpg" width="146">
-
-[Watch the video](Soft-pouch-with-2-pocket/video.mp4) | [Prompt for your own AI video](Soft-pouch-with-2-pocket/video-prompt.txt)
-
-**Note:** Photos that were left out: Soft pouch with 2 pocket mix.png, Soft pouch with 2 pocket size.png, Soft pouch with 2 pocket table.png, Soft pouch with 2 pocket zoom.png. Desk scenes, close-ups and pictures with text make no clean ad, and Instagram allows 10 pictures.
-
-```
-Soft Pouch With 2 Pocket 20 cm x 10 cm
-
-Price: ₹219 per piece
-Minimum order: 6 pieces
-Backpack-shaped pencil pouch with 2 zip pockets and a 3D Stitch ice-cream rubber patch
 Delivery anywhere. Delivery charges extra
 
 DM to order wholesale @shop.voidstar
