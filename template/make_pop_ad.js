@@ -124,7 +124,8 @@ const b = p.pop_image_box;
 // Without a box, placeAuto() sizes the product to its proportions, clear of the badges.
 const main = b ? `left:${b.x}px;top:${b.y}px;width:${b.width}px` : null;
 const shadows = (p.pop_shadows || AUTO_SHADOWS)
-const features = [p.size, p.highlight].filter(Boolean).map(esc).join(', ');
+// The strip has room for about 24 letters between the logo and the handle. Longer texts ran into both.
+const features = esc([[p.size, p.highlight].filter(Boolean).join(', '), p.size || '', p.highlight || ''].find(t => t && t.length <= 24) || '');
 
 const head = c => `<!doctype html><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0;padding:0}
