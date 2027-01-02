@@ -215,11 +215,17 @@ def save_design(pid, design):
 
 
 def approved_products(cfg):
-    """Products whose approved design still matches the folder, oldest approval first."""
-    out = []
+    """Products whose approved design still matches the folder, oldest approval first.
+
+    Once the video is out, the approved pictures follow the same evening. Renamed photos do not stop them, but a
+    new price, name or other text does."""
+    out, posts = [], load_state()["posts"]
     for p in load_products(cfg):
         design = load_design(p["id"])
-        if not p["problems"] and design.get("approved") and design.get("inputs") == p["inputs"]:
+        same = design.get("inputs") == p["inputs"]
+        if "pictures_at" in posts.get(p["id"], {}):
+            same = same or design.get("caption") == caption(p, cfg)
+        if not p["problems"] and design.get("approved") and same:
             out.append({**p, "design": design})
     return sorted(out, key=lambda p: p["design"]["approved"])
 

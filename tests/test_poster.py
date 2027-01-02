@@ -251,6 +251,19 @@ class Flow(unittest.TestCase):
         self.assertEqual(self.go()["posts"], {})
         self.assertIn("₹5 per piece", data.load_design("Pen-box")["caption"])
 
+    def test_renamed_photos_do_not_stop_the_evening_pictures(self):
+        folder = self.product("Pen box")
+        self.design("Pen box")
+        seen = data.load_design("Pen-box")
+        state = {**data.load_state(), "posts": {"Pen-box": {"status": "waiting", "pictures_at": "2027-01-02T19:00:00+05:30"}}}
+        data.save_state(state)
+        (folder / "main.png").rename(folder / "Pen box 1.png")
+        self.design()
+        self.assertEqual(data.load_design("Pen-box"), seen)
+        self.assertEqual(len(data.approved_products(self.cfg)), 1)
+        self.product("Pen box", details="Price: 5/piece\nMOQ: 8\nDelivery: Anywhere\n")
+        self.assertEqual(data.approved_products(self.cfg), [])
+
     def test_a_decision_only_counts_for_the_version_that_was_seen(self):
         self.product("Pen box")
         self.design()

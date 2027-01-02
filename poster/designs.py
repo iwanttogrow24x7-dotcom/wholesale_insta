@@ -147,7 +147,7 @@ def draw(p, cfg, out):
         if p["theme"]:
             spec["theme"] = p["theme"]
         # A background in a photo's name counts for that picture only.
-        own = {names[f]: theme for f, theme in p["themes"].items()}
+        own = {names[f]: theme for f, theme in p["themes"].items() if f in names}
         if spec["main_image"] in own:
             spec["main_theme"] = own[spec["main_image"]]
         spec["slides"] = [{**s, "theme": own[s["image"]]} if s["image"] in own else s for s in spec["slides"]]
@@ -171,9 +171,11 @@ def make(cfg):
     """Returns the ids of products that need the owner's help."""
     products, posts, stuck = data.load_products(cfg), data.load_state()["posts"], []
     for p in products:
+        if p["id"] in posts:
+            continue  # it is out already, or its pictures go out tonight, so the design stays as it was approved
         design, out = data.load_design(p["id"]), ROOT / "designs" / p["id"]
-        # Designs from before there were posters and videos get them, unless they are approved or posted already.
-        old = "poster" not in design and not design.get("approved") and p["id"] not in posts
+        # Designs from before there were posters and videos get them, unless they are approved already.
+        old = "poster" not in design and not design.get("approved")
         if design.get("inputs") == p["inputs"] and design.get("files") and not old:
             continue
         problems = list(p["problems"])
