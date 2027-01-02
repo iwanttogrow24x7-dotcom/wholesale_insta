@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -25,18 +26,29 @@ ROOT = data.ROOT
 DETAIL = re.compile(r"\b(inside|details?|close[\s-]?up)\b", re.I)
 
 
-def label(photo):
+def label(photo, folder=""):
     """'Sky blue 2.jpg' gives 'Sky blue' and 'sky blue.jpg' gives 'Sky Blue'. Names given by a camera give nothing."""
-    name = data.split_name(photo)[0]
+    kind = data.shot(photo, folder)
+    if kind == "open":
+        return "Lid open" if "bottle" in folder.lower() else "Inside"
+    name = data.own_name(photo, folder) if folder else data.split_name(photo)[0]
+    if kind:
+        name = data.SHOT.sub("", name)
     text = re.sub(r"[\s_-]*\(?\d*\)?$", "", name.replace("_", " ")).strip()
     if data.CAMERA_NAME.fullmatch(name) or not text:
         return ""
     return " ".join(w[0].upper() + w[1:] for w in text.split()) if text.islower() else text[0].upper() + text[1:]
 
 
-def is_detail(photo):
+def is_detail(photo, folder=""):
     """Photos of the inside or of a detail get a plain slide without price and MOQ."""
-    return bool(DETAIL.search(data.split_name(photo)[0].replace("_", " ")))
+    return data.shot(photo, folder) == "open" or bool(DETAIL.search(data.split_name(photo)[0].replace("_", " ")))
+
+
+def short(text, limit=45):
+    """A long highlight stays whole in the caption. The picture has room for its first part only, if that fits."""
+    first = re.split(r"[,;]", re.sub(r"\s*\([^)]*\)", "", text))[0].strip()
+    return text if len(text) <= limit else first if len(first) <= limit else ""
 
 
 def words(p, cfg):
@@ -131,13 +143,14 @@ def draw(p, cfg, out):
         work = Path(tmp) / p["id"]
         work.mkdir()
         spec = {k: p[k] for k in ("name", "price", "unit", "moq", "delivery", "delivery_note", "size", "highlight")}
+        spec["highlight"] = short(p["highlight"])
         names = {}
         for i, photo in enumerate(p["photos"]):
             names[photo.name] = f"{i}.png"
             cut_out(photo, work / f"{i}.png")
         free_memory()
         spec["main_image"] = "0.png"
-        spec["slides"] = [{"image": names[f.name], "label": label(f), "detail": is_detail(f)} for f in p["photos"][1:]]
+        spec["slides"] = [{"image": names[f.name], "label": label(f, p["folder"].name), "detail": is_detail(f, p["folder"].name)} for f in p["photos"][1:]]
         # Optional hand-made settings for the template, written with the folder's own file names.
         extra = p["folder"] / "design.json"
         if extra.exists():
@@ -183,8 +196,8 @@ def make(cfg):
             try:
                 p["words"], p["notes"] = words(p, cfg)
                 if p["left_out"]:
-                    p["notes"].append(f"Instagram allows {data.MAX_PHOTOS} pictures, so these were left out: {', '.join(p['left_out'])}. "
-                                      "Photos with a name of their own are used first.")
+                    p["notes"].append(f"Photos that were left out: {', '.join(p['left_out'])}. Desk scenes, close-ups and pictures with text "
+                                      f"make no clean ad, and Instagram allows {data.MAX_PHOTOS} pictures.")
                 files = draw(p, cfg, out)
                 made = lambda f: f if (out / f).exists() else None
                 data.save_design(p["id"], {"inputs": p["inputs"], "files": files, "poster": made("poster.jpg"), "video": made("video.mp4"),
@@ -193,6 +206,9 @@ def make(cfg):
                 continue
             except (data.SetupError, ValueError, OSError) as e:
                 problems = [str(e)]
+            except Exception as e:  # a mistake in the code must not stop the other products
+                traceback.print_exc()
+                problems = [f"The design could not be made ({type(e).__name__}). Ask Claude to look at the log."]
         shutil.rmtree(out, ignore_errors=True)
         data.save_design(p["id"], {"inputs": p["inputs"], "problems": problems})
         print(f"{p['folder'].name}: " + " ".join(problems))

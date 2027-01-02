@@ -2,23 +2,32 @@
 import json
 import re
 import subprocess
+from pathlib import Path
 
 from . import plugins
 from .data import SetupError
 
+SPOKEN = Path(__file__).with_name("spoken.json")
 START, GAP, END = 0.3, 0.35, 0.4  # seconds before, between and after the two parts
 ENDING = 5.8  # the price and the contact are on the screen for the last 6 seconds of the automatic video
+
+
+def fits(text):
+    # Other letters and digits are often read out wrongly.
+    return bool(re.fullmatch(r"[\u0900-\u097F\s,-]+", text)) and len(text) <= 40
 
 
 def script(p, cfg):
     """The two parts to say: the product, then how to order."""
     name, feature = p.get("hindi_name", ""), p.get("hindi_feature", "")
+    if name and feature and not (fits(name) and fits(feature)):
+        # Shorter words for the voice, when those in details.txt are too long or have digits.
+        name, feature = json.loads(SPOKEN.read_text("utf-8")).get(p.get("id"), (name, feature))
     missing = " and ".join(k for k, v in (("Hindi name", name), ("Hindi feature", feature)) if not v)
     if missing:
         raise SetupError(f"add {missing} to details.txt.")
     for text in (name, feature):
-        # Other letters and digits are often read out wrongly.
-        if not re.fullmatch(r"[\u0900-\u097F\s,-]+", text) or len(text) > 40:
+        if not fits(text):
             raise SetupError(f"{text!r} in details.txt must be 2 to 4 words in Hindi letters, without digits.")
     parts = cfg.get("voice_script") or []
     if len(parts) != 2:

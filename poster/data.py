@@ -99,6 +99,43 @@ def not_a_colour(colour):
     return f"{colour!r} is not a colour I know. " + (f"Did you mean {close[0]}?" if close else "Use a plain name, such as pink or green.")
 
 
+def background_of(text):
+    """The background for the line in details.txt. Several colours describe the product, so one that suits it is chosen automatically."""
+    theme = theme_of(text)
+    if theme is not None:
+        return theme
+    parts = [x for x in re.split(r"[,/&+();]|\band\b", text.lower()) if x.strip()]
+    if len(parts) > 1:
+        return "" if any(background_of(x) for x in parts) else None
+    # "mint green" is mint, and "metallic blue" is blue.
+    return next((t for w in re.findall(r"[a-z]+", text.lower()) if (t := theme_of(w))), None)
+
+
+# Photos can say what they show at the end of their name: "Pen box open 2.png". See AI_INSTRUCTIONS.md.
+SHOT = re.compile(r"(?:^|[\s_-])(side|open|table|mix|zoom|size)(?:[\s_-]*\d+)?$", re.I)
+NO_AD = ("table", "mix", "zoom", "size")  # a desk, several things, a cut-off product or text, so no clean cut-out
+
+
+def own_name(photo, folder):
+    """The photo's name without the product's name: 'Pen box open 2.png' in the folder 'Pen box' gives 'open 2'."""
+    name = split_name(photo)[0]
+    return name[len(folder):].strip(" _-") if name.lower().startswith(folder.lower()) else name
+
+
+def shot(photo, folder):
+    """side, open, table, mix, zoom or size for photos that are named after the product, or an empty text."""
+    own = own_name(photo, folder)
+    m = SHOT.search(own) if own != split_name(photo)[0] else None
+    return m[1].lower() if m else ""
+
+
+def best_photos(photos, folder):
+    """Leaves out photos that make no clean ad, and puts each design first, then side views, then open ones."""
+    use = [f for f in photos if shot(f, folder) not in NO_AD] or photos
+    rank = {"": 0, "side": 1, "open": 2}
+    return sorted(use, key=lambda f: rank.get(shot(f, folder), 0))
+
+
 def natural(name):
     return [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", name.lower())]
 
@@ -118,7 +155,7 @@ def load_product(folder, cfg):
          "delivery": d.get("delivery", ""), "delivery_note": d.get("delivery note", ""),
          "size": d.get("size", ""), "highlight": d.get("highlight", ""),
          "hindi_name": d.get("hindi name", ""), "hindi_feature": d.get("hindi feature", ""),
-         "theme": theme_of(d.get("background", "")), "post_at": None}
+         "theme": background_of(d.get("background", "")), "post_at": None}
     if not problem:
         missing = [label for key, label in (("price", "Price"), ("unit", "the unit after the price, such as 192/piece"),
                                             ("moq", "MOQ"), ("delivery", "Delivery")) if not p[key]]
@@ -130,9 +167,16 @@ def load_product(folder, cfg):
         except ValueError:
             problems.append("\"Post at\" must look like 2027-01-31 18:30.")
     # The photo called "main" leads the post. The others follow by name.
-    p["photos"] = sorted((f for f in folder.iterdir()
-                          if f.suffix.lower() in PHOTO_TYPES and not f.name.startswith(".")),
-                         key=lambda f: (not f.stem.lower().startswith("main"), natural(split_name(f)[0]), f.name))
+    is_photo = lambda f: f.suffix.lower() in PHOTO_TYPES and not f.name.startswith(".")
+    inner = []
+    if not any(map(is_photo, folder.iterdir())):
+        # One folder per design inside the product folder.
+        inner = [f for d in folder.iterdir() if d.is_dir() and d.name[0] not in "._" and d.name.lower() != "not used"
+                 for f in d.iterdir() if is_photo(f)]
+        inner = list({f.name: f for f in sorted(inner)}.values())
+    found = sorted((f for f in inner or folder.iterdir() if is_photo(f)),
+                   key=lambda f: (not f.stem.lower().startswith("main"), natural(split_name(f)[0]), f.name))
+    p["photos"] = best_photos(found, folder.name)
     # A video in the folder is used instead of the automatic one.
     films = [f for f in folder.iterdir() if f.suffix.lower() in VIDEO_TYPES and not f.name.startswith(".")]
     p["own_video"] = films[0] if films else None
@@ -152,18 +196,25 @@ def load_product(folder, cfg):
             problems.append(f"Photo name {f.name!r}: {not_a_colour(colour)}")
     if not p["photos"]:
         problems.append("The folder has no photos.")
-    p["left_out"] = []
+    p["left_out"] = [f.name for f in found if f not in p["photos"]]
     if len(p["photos"]) > MAX_PHOTOS:
         # The first photo and those with a name of their own matter most. The order stays as it is.
         nameless = lambda f: bool(CAMERA_NAME.fullmatch(split_name(f)[0])) and split_name(f)[1] is None
-        use = sorted(p["photos"], key=lambda f: (f != p["photos"][0], nameless(f)))[:MAX_PHOTOS]
-        p["left_out"] = [f.name for f in p["photos"] if f not in use]
+        # One open view is enough when there is no room for all.
+        opened = [f for f in p["photos"] if shot(f, folder.name) == "open"]
+        use = sorted(p["photos"], key=lambda f: (f != p["photos"][0], f in opened[1:], nameless(f)))
+        if opened and opened[0] in use[MAX_PHOTOS:]:
+            use.insert(1, use.pop(use.index(opened[0])))
+        use = use[:MAX_PHOTOS]
+        p["left_out"] += [f.name for f in p["photos"] if f not in use]
         p["photos"] = [f for f in p["photos"] if f in use]
     p["problems"] = problems
     h = hashlib.sha256()
     for f in sorted(folder.iterdir()):
         if f.is_file() and not f.name.startswith("."):
             h.update(f.name.encode() + b"\0" + hashlib.sha256(f.read_bytes()).digest())
+    for f in inner:
+        h.update(f.relative_to(folder).as_posix().encode() + b"\0" + hashlib.sha256(f.read_bytes()).digest())
     p["inputs"] = h.hexdigest()
     return p
 

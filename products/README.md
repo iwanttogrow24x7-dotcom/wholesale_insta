@@ -29,7 +29,11 @@ products/
    | A name with the word `inside`, `detail` or `close-up`, such as `What's inside` | A plain slide with that title. It never shows price or MOQ |
 
    For two photos of one design, use `Blue.jpg` and `Blue 2.jpg`. Use at most 10 photos: JPG, PNG, WEBP or HEIC.
-   With more, those with a name of their own are used first. Photos in a folder inside the product folder are not used.
+   With more, those with a name of their own are used first. Photos can also be in one folder per design, if the product folder itself has none.
+   Photos in a folder called `not used` are ignored.
+
+   Photos named after the product can say what they show: `Pen box 1`, `Pen box side`, `Pen box open`. Those ending in `table`, `mix`, `zoom` or
+   `size` are left out, because they make no clean ad.
 
    **To choose the background of one picture**, end its name with `bg` and a colour: `Hello Kitty - bg mint.png` or
    `main - bg yellow.png`. Any colour name works, such as `bg pink`, `bg green` or

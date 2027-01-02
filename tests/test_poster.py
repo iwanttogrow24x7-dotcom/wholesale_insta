@@ -307,6 +307,31 @@ class Flow(unittest.TestCase):
         self.assertTrue({"main.png", "Zebra.png", "inside.png"} <= {f.name for f in p["photos"]})
         self.assertIn("ab09.png", design["notes"][0])
 
+    def test_photo_names_say_what_they_show(self):
+        self.product("Pen box", [f"Pen box {x}.png" for x in ("1", "2", "open 1", "open 2", "side", "table", "mix 1", "zoom", "size")])
+        p = data.load_product(self.root / "products/Pen box", self.cfg)
+        self.assertEqual([f.stem for f in p["photos"]], ["Pen box 1", "Pen box 2", "Pen box side", "Pen box open 1", "Pen box open 2"])
+        self.assertEqual([designs.label(f, "Pen box") for f in p["photos"]], ["", "", "", "Inside", "Inside"])
+        self.assertEqual([designs.is_detail(f, "Pen box") for f in p["photos"]], [False] * 3 + [True] * 2)
+        self.assertEqual(len(p["left_out"]), 4)
+
+    def test_a_folder_per_design(self):
+        folder = self.product("Pouch", [])
+        before = data.load_product(folder, self.cfg)["inputs"]
+        for d in ("Batman", "Snow", "Hulk", "Elsa", "not used"):
+            (folder / d).mkdir()
+            for x in ("1", "side", "open"):
+                Image.new("RGB", (9, 9)).save(folder / d / f"Pouch {d} {x}.png")
+        p = data.load_product(folder, self.cfg)
+        self.assertEqual(p["problems"], [])
+        self.assertNotEqual(p["inputs"], before)
+        self.assertEqual([designs.label(f, "Pouch") for f in p["photos"]], ["Batman", "Elsa", "Hulk", "Snow"] * 2 + ["Inside"] * 2)
+
+    def test_several_background_colours(self):
+        for text, theme in (("Purple, Blue, Brown", ""), ("Pink and Purple", ""), ("Mint green", "mint"), ("Black with yellow/grey (Batman)", ""),
+                            ("Blue", "blue"), ("wibble", None), ("wibble, wobble", None)):
+            self.assertEqual(data.background_of(text), theme, text)
+
     def test_unknown_backgrounds_are_explained(self):
         self.product("Pen box", ["main.png", "Red - bg pnik.png"])
         self.product("Good", ["main - bg purple.png"])
