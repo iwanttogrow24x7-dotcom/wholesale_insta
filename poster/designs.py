@@ -16,15 +16,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
-from . import data, plugins
+from . import data, plugins, voice
 from .cut_out import cut_out, free_memory
 from .instagram import ApiError
 from .repo import push
 
 ROOT = data.ROOT
-CAMERA_NAME = re.compile(r"(img|dsc|dcim|pxl|photo|image|picture|screenshot|whatsapp|main|untitled)?[\W\d_]*$|"
-                         r"(img|dsc|pxl|screenshot|whatsapp|chatgpt|gemini)[\W_].*", re.I)
-
 DETAIL = re.compile(r"\b(inside|details?|close[\s-]?up)\b", re.I)
 
 
@@ -32,7 +29,7 @@ def label(photo):
     """'Sky blue 2.jpg' gives 'Sky blue' and 'sky blue.jpg' gives 'Sky Blue'. Names given by a camera give nothing."""
     name = data.split_name(photo)[0]
     text = re.sub(r"[\s_-]*\(?\d*\)?$", "", name.replace("_", " ")).strip()
-    if CAMERA_NAME.fullmatch(name) or not text:
+    if data.CAMERA_NAME.fullmatch(name) or not text:
         return ""
     return " ".join(w[0].upper() + w[1:] for w in text.split()) if text.islower() else text[0].upper() + text[1:]
 
@@ -104,8 +101,21 @@ def vertical(p, cfg, work, tmp, out):
         if p["own_video"]:
             own_video(p["own_video"], out / "video.mp4")
         elif name != "none":
-            plugin = plugins.load("videos", name)
-            shutil.copy(plugin.make(work, tmp, p, cfg, plugins.secrets(plugin)), out / "video.mp4")
+            parts, plugin = None, plugins.load("videos", name)
+            try:
+                parts = voice.speak(p, cfg, tmp)
+                if parts:
+                    voice.make_room(work, parts)
+            except (ApiError, data.SetupError, OSError) as e:
+                notes.append(f"The video has no voice: {e}")
+            film = plugin.make(work, tmp, p, cfg, plugins.secrets(plugin))
+            try:
+                if parts:
+                    voice.add(film, parts, tmp / "with-voice.mp4")
+                    film = tmp / "with-voice.mp4"
+            except (data.SetupError, OSError) as e:
+                notes.append(f"The video has no voice: {e}")
+            shutil.copy(film, out / "video.mp4")
 
     for what, make_it in (("poster", poster), ("video", video)):
         try:
@@ -170,6 +180,9 @@ def make(cfg):
         if not problems:
             try:
                 p["words"], p["notes"] = words(p, cfg)
+                if p["left_out"]:
+                    p["notes"].append(f"Instagram allows {data.MAX_PHOTOS} pictures, so these were left out: {', '.join(p['left_out'])}. "
+                                      "Photos with a name of their own are used first.")
                 files = draw(p, cfg, out)
                 made = lambda f: f if (out / f).exists() else None
                 data.save_design(p["id"], {"inputs": p["inputs"], "files": files, "poster": made("poster.jpg"), "video": made("video.mp4"),

@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 Name: A5 Fancy Mirror Sine Diary
+=======
+Name: A5 fancy mirror shine diary
+>>>>>>> 3499640534114773822b28dafc5a343ed17aecfc
 Price: 185/piece
 MOQ: 4
 Delivery: Delivery anywhere
@@ -7,4 +11,8 @@ Size: A5
 Highlight: 
 Background: 
 Hindi name: मिरर शाइन डायरी
+<<<<<<< HEAD
 Hindi feature: चमकदार मिरर कवर
+=======
+Hindi feature: चमकदार मिरर कवर
+>>>>>>> 3499640534114773822b28dafc5a343ed17aecfc

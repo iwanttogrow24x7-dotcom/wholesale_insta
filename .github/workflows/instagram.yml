@@ -3,7 +3,7 @@ name: Instagram poster
 on:
   schedule:
     # GitHub skips most scheduled runs (gaps of 7 hours were seen), so this asks every 10 minutes and is only
-    # the backup. Claude also starts "run" just after 11:00. A posting time is never used twice.
+    # the backup. Claude also starts "run" just after 11:00 and 19:00. A posting time is never used twice.
     - cron: "3-53/10 * * * *"
   workflow_dispatch:
     inputs:

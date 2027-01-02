@@ -22,7 +22,65 @@ DM to order wholesale @shop.voidstar
 #stationery #stationerywholesaler #wholesale #bulkorders
 ```
 
+### Avengers Pouch
+
+<img src="Avengers-Pouch/1.jpg" width="260"> <img src="Avengers-Pouch/2.jpg" width="260"> <img src="Avengers-Pouch/3.jpg" width="260"> <img src="Avengers-Pouch/4.jpg" width="260"> <img src="Avengers-Pouch/poster.jpg" width="146">
+
+[Watch the video](Avengers-Pouch/video.mp4) | [Prompt for your own AI video](Avengers-Pouch/video-prompt.txt)
+
+```
+Avengers Pouch
+
+Price: ₹124 per piece
+Minimum order: 6 pieces
+Delivery anywhere. Delivery charges extra
+
+DM to order wholesale @shop.voidstar
+
+#stationery #stationerywholesaler #wholesale #bulkorders
+```
+
+## Approved
+
+### A5 fancy mirror sine diary
+
+<img src="A5-fancy-mirror-sine-diary/1.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/2.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/3.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/4.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/5.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/6.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/poster.jpg" width="146">
+
+[Watch the video](A5-fancy-mirror-sine-diary/video.mp4) | [Prompt for your own AI video](A5-fancy-mirror-sine-diary/video-prompt.txt)
+
+```
+A5 fancy mirror shine diary
+
+Price: ₹185 per piece
+Minimum order: 4 pieces
+Delivery anywhere. Delivery charges extra
+
+DM to order wholesale @shop.voidstar
+
+#stationery #stationerywholesaler #wholesale #bulkorders
+```
+
 ## Posted
+
+### A5 Fancy Diary Butterfly
+
+<img src="A5-Fancy-Diary-Butterfly/1.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/2.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/3.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/4.jpg" width="260"> <img src="A5-Fancy-Diary-Butterfly/poster.jpg" width="146">
+
+[Watch the video](A5-Fancy-Diary-Butterfly/video.mp4) | [Prompt for your own AI video](A5-Fancy-Diary-Butterfly/video-prompt.txt)
+
+```
+A5 Fancy Diary Butterfly
+
+Price: ₹178 per piece
+Minimum order: 4 pieces
+Delivery anywhere. Delivery charges extra
+
+DM to order wholesale @shop.voidstar
+
+#stationery #stationerywholesaler #wholesale #bulkorders
+```
+
+[See it on Instagram](https://www.instagram.com/p/DhpJ4iYDxA4/)
 
 ### A5 Fancy fur unicorn diary
 

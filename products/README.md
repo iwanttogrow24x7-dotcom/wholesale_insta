@@ -29,12 +29,13 @@ products/
    | A name with the word `inside`, `detail` or `close-up`, such as `What's inside` | A plain slide with that title. It never shows price or MOQ |
 
    For two photos of one design, use `Blue.jpg` and `Blue 2.jpg`. Use at most 10 photos: JPG, PNG, WEBP or HEIC.
+   With more, those with a name of their own are used first. Photos in a folder inside the product folder are not used.
 
    **To choose the background of one picture**, end its name with `bg` and a colour: `Hello Kitty - bg mint.png` or
    `main - bg yellow.png`. Any colour name works, such as `bg pink`, `bg green` or
    `bg sky blue`, and becomes a light shade of that colour. This part is not shown in the title.
 
-   Show the whole product, with nothing cut off, on a plain background. The background is removed for you.
+   Show the whole product, with nothing cut off, on a plain background, without other things such as a desk or pens. The background is removed for you.
 3. Download [details.txt](_COPY%20ME/details.txt), put it in the folder and fill it in:
 
    ```
@@ -46,6 +47,8 @@ products/
    Size: A5
    Highlight: With pen & sticky notes
    Background: yellow
+   Hindi name: स्पाइरल नोटबुक सेट
+   Hindi feature: पेन और स्टिकी नोट्स
    ```
 
 4. [Open the upload page](https://github.com/iwanttogrow24x7-dotcom/wholesale_insta/upload/claude/project-thread-rv5qoj/products), drag the whole folder in and click **Commit changes**.
@@ -54,6 +57,9 @@ products/
 `Size`, `Highlight` and `Background` are optional. `Highlight` is one short selling point. `Background` is any colour name,
 for every picture that has no `bg` colour in its name. Left out, one that suits those photos is chosen for you. `Post at` sets an exact
 time, such as `2027-01-31 18:30`.
+
+`Hindi name` and `Hindi feature` are said by the voice in the video: "पेश है **name**, **feature** के साथ". Write 2 to 4 words each, in Hindi
+letters and without digits. Without them the video has no voice.
 
 To use your own video instead of the automatic one, put one MP4 in the folder.
 

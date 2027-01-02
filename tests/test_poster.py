@@ -99,7 +99,7 @@ class Flow(unittest.TestCase):
                   mock.patch.dict(os.environ, {"IG_TOKEN": "FIRST", "GITHUB_REPOSITORY": "me/shop"})):
             p.start()
             self.addCleanup(p.stop)
-        self.cfg = {**data.load_config(), "live": True, "handle": "@shop"}
+        self.cfg = {**data.load_config(), "live": True, "handle": "@shop", "pictures_time": ""}
 
     def product(self, name, photos=("main.png",), details="Price: 192/piece\nMOQ: 8\nDelivery: Anywhere\n"):
         folder = self.root / "products" / name
@@ -146,6 +146,47 @@ class Flow(unittest.TestCase):
         log = subprocess.run(["git", "--git-dir", str(self.tmp / "remote"), "log", "--format=%s", "main"],
                              capture_output=True, text=True).stdout
         self.assertIn("Posted P3", log)
+
+    def test_video_in_the_morning_and_pictures_in_the_evening(self):
+        self.cfg["pictures_time"] = "19:00"
+        self.product("P1")
+        self.product("P2")
+        self.design("P1", "P2")
+        for name in ("P1", "P2"):
+            f = self.root / "designs" / name / "design.json"
+            d = json.loads(f.read_text("utf-8"))
+            (f.parent / "video.mp4").write_bytes(b"film")
+            f.write_text(json.dumps({**d, "video": "video.mp4"}), "utf-8")
+        def run(clock):
+            class Clock(datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return datetime.fromisoformat(clock + "+05:30").astimezone(tz)
+            from poster import share
+            with mock.patch.object(app, "datetime", Clock), mock.patch.object(share, "datetime", Clock):
+                before = len(self.web.calls)
+                try:
+                    app.cmd_run(self.cfg)
+                finally:
+                    self.sent = [c[2].get("media_type", "PICTURE") for c in self.web.calls[before:] if c[1].endswith("/media")]
+            return self.sent
+        self.assertEqual(run("2027-01-02T10:50:00"), [])
+        self.assertEqual(run("2027-01-02T11:04:00"), ["REELS"])
+        self.assertEqual(run("2027-01-02T11:20:00"), [])
+        self.assertEqual(run("2027-01-02T18:55:00"), [])
+        self.web.reject_host = "http"  # Instagram refuses once, and the next run tries the pictures again
+        with self.assertRaises(instagram.ApiError):
+            run("2027-01-02T19:04:00")
+        self.web.reject_host = None
+        self.assertEqual(run("2027-01-02T19:14:00"), ["PICTURE"])
+        self.assertEqual(run("2027-01-02T19:24:00"), [])
+        self.assertEqual(run("2027-01-03T11:04:00"), ["REELS"])
+        self.assertEqual(run("2027-01-03T23:30:00"), [])  # a missed evening waits for the next one
+        self.assertEqual(run("2027-01-04T11:04:00"), [])
+        self.assertEqual(run("2027-01-04T19:04:00"), ["PICTURE"])
+        state = data.load_state()
+        self.assertEqual([p["status"] for p in state["posts"].values()], ["posted"] * 2)
+        self.assertEqual(len(self.web.published), 4)
 
     def test_lost_reply_does_not_post_twice(self):
         self.three_products()
@@ -245,6 +286,14 @@ class Flow(unittest.TestCase):
                 self.assertEqual((im.format, im.size), ("JPEG", (1080, 1080)))
         self.assertEqual(len(data.load_design("Pen-box")["files"]), 3)
 
+    def test_too_many_photos_keeps_the_named_ones(self):
+        self.product("Pen box", ["main.png", "Zebra.png", "inside.png"] + [f"Gemini_Generated_Image_ab{i:02}.png" for i in range(10)])
+        self.design()
+        p, design = data.load_product(self.root / "products/Pen box", self.cfg), data.load_design("Pen-box")
+        self.assertEqual((len(p["photos"]), p["left_out"]), (10, [f"Gemini_Generated_Image_ab{i:02}.png" for i in (7, 8, 9)]))
+        self.assertTrue({"main.png", "Zebra.png", "inside.png"} <= {f.name for f in p["photos"]})
+        self.assertIn("ab09.png", design["notes"][0])
+
     def test_unknown_backgrounds_are_explained(self):
         self.product("Pen box", ["main.png", "Red - bg pnik.png"])
         self.product("Good", ["main - bg purple.png"])
@@ -326,6 +375,12 @@ class Times(unittest.TestCase):
         self.assertEqual(slot("2027-01-06T01:00:00"), "2027-01-05T23:00:00+05:30")
         s["slots"].append("2027-01-05T11:00:00+05:30")
         self.assertIsNone(slot("2027-01-05T12:00:00"))
+
+    def test_pictures_go_on_the_next_evening(self):
+        cfg = {**self.cfg, "pictures_time": "19:00"}
+        after = lambda t: schedule.pictures_time_after(cfg, self.at(t)).isoformat()
+        self.assertEqual(after("2027-01-05T11:04:00"), "2027-01-05T19:00:00+05:30")
+        self.assertEqual(after("2027-01-05T21:00:00"), "2027-01-06T19:00:00+05:30")
 
     def test_dated_row_goes_at_its_time_only(self):
         s, p = {"slots": [], "posts": {}}, {"id": "a", "post_at": self.at("2027-01-05T15:30:00")}

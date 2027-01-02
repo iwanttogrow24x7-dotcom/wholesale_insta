@@ -6,13 +6,14 @@ Every plug-in is one Python file. `config.json` decides which ones are used, so 
 | --- | --- | --- |
 | `poster/apps/` | Posts an approved product somewhere | `instagram_reel`, `facebook`, `facebook_reel`, `telegram`, `webhook` |
 | `poster/videos/` | Makes the video | `motion` (animated from the real photos) |
+| `poster/voices/` | Says the Hindi text in the video | `kokoro` (free, female voice) |
 | `poster/writers/` | Writes the hook, the first caption line and the AI prompts | `template` (fixed texts), `gemini` |
 | `poster/backdrops/` | Makes the scene behind the product on the poster and the first video screen | `cloudflare`, `gemini` (costs money) |
 
 ## Switch something on or off
 
-In `config.json`, `"apps"` has `"on": true` or `false` for each app. `"makers"` names one writer, one backdrop (or `"none"`) and one
-video maker (or `"none"`). After changing a maker, run **Product designs** with **remake** and the folder name to make a product again.
+In `config.json`, `"apps"` has `"on": true` or `false` for each app. `"makers"` names one writer, one backdrop (or `"none"`), one
+video maker (or `"none"`) and one voice (or `"none"`). After changing a maker, run **Product designs** with **remake** and the folder name to make a product again.
 It then needs a new approval.
 
 Secrets go under **Settings > Secrets and variables > Actions**, never in a file:
@@ -41,7 +42,14 @@ Then run **Instagram poster** with **check**. It tests every app that is on and 
 Each product has a `video-prompt.txt` in its `designs` folder. Paste it into any video tool, such as Google Flow, with the product
 photo. Put the finished MP4 in the product folder. It replaces the automatic video.
 
-Music: put MP3 files that you may use in ads into `template/music`. Without them the video is silent.
+Your own video keeps its own sound and gets no voice.
+
+## Voice and music
+
+`"voice_script"` in `config.json` has the two parts that are said in the automatic video. `{NAME}` and `{FEATURE}` come from `Hindi name` and
+`Hindi feature` in `details.txt`. The second part is said while the price and the contact are on the screen.
+
+Music: put MP3 files that you may use in ads into `template/music`. It plays quietly under the voice.
 
 ## Add an app
 
@@ -75,6 +83,7 @@ The tests fail if that last line is forgotten.
 
 - `poster/videos/<name>.py`: `make(work, tmp, p, cfg, secrets)` returns the path of an MP4. `work` holds `product.json` and the cut-out photos, and `p["words"]["video_prompt"]` is the prompt.
 - `poster/writers/<name>.py`: `write(p, cfg, secrets)` returns `hook`, `intro`, `video_prompt` and `backdrop_prompt`. Texts with numbers are ignored.
+- `poster/voices/<name>.py`: `make(texts, folder, cfg, secrets)` saves one sound file per text in `folder` and returns them in order.
 - `poster/backdrops/<name>.py`: `make(prompt, out, cfg, secrets)` saves a picture to `out`.
 
 Their secrets go into `.github/workflows/designs.yml`.

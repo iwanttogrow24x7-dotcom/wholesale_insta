@@ -5,14 +5,20 @@
   "currency": "₹",
   "timezone": "Asia/Kolkata",
   "post_times": ["11:00"],
+  "pictures_time": "19:00",
   "late_limit_hours": 4,
   "hashtags": ["stationery", "stationerywholesaler", "wholesale", "bulkorders"],
   "api_version": "v26.0",
   "makers": {
     "writer": "template",
     "backdrop": "none",
-    "video": "motion"
+    "video": "motion",
+    "voice": "kokoro"
   },
+  "voice_script": [
+    "अपने स्टोर में जोड़िए कुछ ख़ास! पेश है {NAME}, {FEATURE} के साथ।",
+    "होलसेल ऑर्डर के लिए आज ही वॉइड स्टार से संपर्क करें।"
+  ],
   "apps": {
     "instagram": { "on": true },
     "instagram_reel": { "on": true },

@@ -22,6 +22,10 @@ COLOURS = {"apricot": "#fbceb1", "baby pink": "#f4c2c2", "brown": "#8b5a2b", "bu
 SHADE = re.compile(r"^(very|light|pale|pastel|soft|baby|bright|hot|deep|dark|medium) ")
 BG = re.compile(r"[\s_-]*(?<![^\W\d_])bg[\s_-]*((?:[^\W\d_]+(?:[\s_-]+[^\W\d_]+)*)?)", re.I)
 
+# Names given by a camera or an app, which say nothing about the product.
+CAMERA_NAME = re.compile(r"(img|dsc|dcim|pxl|photo|image|picture|screenshot|whatsapp|main|untitled)?[\W\d_]*$|"
+                         r"(img|dsc|pxl|screenshot|whatsapp|chatgpt|gemini)[\W_].*", re.I)
+
 
 class SetupError(Exception):
     """A mistake in the files that the owner can fix."""
@@ -32,7 +36,7 @@ def load_config():
         cfg = json.loads((ROOT / "config.json").read_text("utf-8"))
     except json.JSONDecodeError as e:
         raise SetupError(f"config.json has a typo on line {e.lineno}: {e.msg}")
-    for t in cfg["post_times"]:
+    for t in cfg["post_times"] + ([cfg["pictures_time"]] if cfg.get("pictures_time") else []):
         if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t):
             raise SetupError(f"config.json: post time {t!r} must look like 09:30")
     cfg.setdefault("makers", {})
@@ -113,6 +117,7 @@ def load_product(folder, cfg):
          "price": number.group() if number else "", "unit": f"per {unit}" if unit else "", "moq": moq,
          "delivery": d.get("delivery", ""), "delivery_note": d.get("delivery note", ""),
          "size": d.get("size", ""), "highlight": d.get("highlight", ""),
+         "hindi_name": d.get("hindi name", ""), "hindi_feature": d.get("hindi feature", ""),
          "theme": theme_of(d.get("background", "")), "post_at": None}
     if not problem:
         missing = [label for key, label in (("price", "Price"), ("unit", "the unit after the price, such as 192/piece"),
@@ -147,8 +152,13 @@ def load_product(folder, cfg):
             problems.append(f"Photo name {f.name!r}: {not_a_colour(colour)}")
     if not p["photos"]:
         problems.append("The folder has no photos.")
+    p["left_out"] = []
     if len(p["photos"]) > MAX_PHOTOS:
-        problems.append(f"Instagram allows {MAX_PHOTOS} pictures in one post, and this folder has {len(p['photos'])}.")
+        # The first photo and those with a name of their own matter most. The order stays as it is.
+        nameless = lambda f: bool(CAMERA_NAME.fullmatch(split_name(f)[0])) and split_name(f)[1] is None
+        use = sorted(p["photos"], key=lambda f: (f != p["photos"][0], nameless(f)))[:MAX_PHOTOS]
+        p["left_out"] = [f.name for f in p["photos"] if f not in use]
+        p["photos"] = [f for f in p["photos"] if f in use]
     p["problems"] = problems
     h = hashlib.sha256()
     for f in sorted(folder.iterdir()):

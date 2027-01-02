@@ -43,6 +43,10 @@ jobs:
         with:
           path: ~/.rembg
           key: rembg-birefnet-general-lite-u2net
+      - uses: actions/cache@v6
+        with:
+          path: ~/.kokoro
+          key: kokoro-1939ad2a-hf_beta
       - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium
       - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
       - name: Make designs
