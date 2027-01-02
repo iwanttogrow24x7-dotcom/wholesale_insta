@@ -19,7 +19,9 @@
       "link": "https://www.instagram.com/p/DhpJ4iYDxA4/"
     },
     "A5-fancy-mirror-sine-diary": {
-      "status": "waiting",
+      "status": "started",
+      "slot": null,
+      "tries": 0,
       "at": "2027-01-02T05:34:55.220962+00:00",
       "pictures_at": "2027-01-02T19:00:00+05:30"
     }
