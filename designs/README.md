@@ -235,26 +235,6 @@ DM to order wholesale @shop.voidstar
 #stationery #stationerywholesaler #wholesale #bulkorders
 ```
 
-## Approved
-
-### A5 fancy mirror sine diary
-
-<img src="A5-fancy-mirror-sine-diary/1.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/2.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/3.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/4.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/5.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/6.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/poster.jpg" width="146">
-
-[Watch the video](A5-fancy-mirror-sine-diary/video.mp4) | [Prompt for your own AI video](A5-fancy-mirror-sine-diary/video-prompt.txt)
-
-```
-A5 fancy mirror shine diary
-
-Price: ₹185 per piece
-Minimum order: 4 pieces
-Delivery anywhere. Delivery charges extra
-
-DM to order wholesale @shop.voidstar
-
-#stationery #stationerywholesaler #wholesale #bulkorders
-```
-
 ## Posted
 
 ### A5 Fancy Diary Butterfly
@@ -294,6 +274,26 @@ DM to order wholesale @shop.voidstar
 ```
 
 [See it on Instagram](https://www.instagram.com/p/DhawlaMjstl/)
+
+### A5 fancy mirror sine diary
+
+<img src="A5-fancy-mirror-sine-diary/1.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/2.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/3.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/4.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/5.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/6.jpg" width="260"> <img src="A5-fancy-mirror-sine-diary/poster.jpg" width="146">
+
+[Watch the video](A5-fancy-mirror-sine-diary/video.mp4) | [Prompt for your own AI video](A5-fancy-mirror-sine-diary/video-prompt.txt)
+
+```
+A5 fancy mirror shine diary
+
+Price: ₹185 per piece
+Minimum order: 4 pieces
+Delivery anywhere. Delivery charges extra
+
+DM to order wholesale @shop.voidstar
+
+#stationery #stationerywholesaler #wholesale #bulkorders
+```
+
+[See it on Instagram](https://www.instagram.com/p/Dhsf4SHoeFJ/)
 
 ### BOTTLE-680ML
 
