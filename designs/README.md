@@ -101,7 +101,7 @@ Double Wall Stainless Steel Non-Sipper Water Bottle 1000ml
 
 Price: ₹259 per piece
 Minimum order: 5 pieces
-Double-wall vacuum insulation with premium 316 stainless steel, removable tea infuser/strainer, leakproof insulated cap and carry strap
+Double-wall vacuum insulation with stainless steel, removable tea infuser/strainer, leakproof insulated cap and carry strap
 Delivery anywhere. Delivery charges extra
 
 DM to order wholesale @shop.voidstar
