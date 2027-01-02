@@ -1,8 +1,10 @@
 Name: A5 Fancy Diary Butterfly
 Price: 178/piece
-MOQ: 4
+MOQ: 6
 Delivery: Delivery anywhere
 Delivery note: Delivery charges extra
 Size: A5
-Highlight: 
-Background: 
+Highlight: 3D fabric butterfly appliques, glitter fabric cover, lined pages, elastic closure
+Background: Silver grey, pastel rainbow, pink
+Hindi name: A5 फैंसी बटरफ्लाई डायरी
+Hindi feature: 3D तितली डिज़ाइन वाली चमकीली डायरी
